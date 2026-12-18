@@ -48,10 +48,18 @@ import {EditBig_Stroke2_Corner2_Rounded as EditBigIcon} from '#/components/icons
 import {Heart2_Stroke1_Corner0_Rounded as HeartIcon} from '#/components/icons/Heart2'
 import {Image_Stroke1_Corner0_Rounded as ImageIcon} from '#/components/icons/Image'
 import {Message_Stroke1_Corner0_Rounded_Filled as MessageIcon} from '#/components/icons/Message'
+import {Repost_Stroke2_Corner2_Rounded as RepostIcon} from '#/components/icons/Repost'
 import {VideoClip_Stroke1_Corner0_Rounded as VideoIcon} from '#/components/icons/VideoClip'
 import * as Layout from '#/components/Layout'
 import {ScreenHider} from '#/components/moderation/ScreenHider'
 import {ProfileStarterPacks} from '#/components/StarterPack/ProfileStarterPacks'
+import {useDefaultProfileTab} from '#/fork/defaultProfileTab'
+import {useForkStrings} from '#/fork/i18n'
+import {
+  FORK_AUTHORED_FILTER,
+  FORK_REPOSTS_FILTER,
+  forkFeedDescriptor,
+} from '#/fork/profileFilters'
 import {type app} from '#/lexicons'
 import {navigate} from '#/Navigation'
 
@@ -224,6 +232,10 @@ function ProfileScreenLoaded({
   const [scrollViewTag, setScrollViewTag] = useState<number | null>(null)
 
   const postsSectionRef = useRef<SectionRef>(null)
+  const authoredSectionRef = useRef<SectionRef>(null) // fork
+  const repostsSectionRef = useRef<SectionRef>(null) // fork
+  const forkStrings = useForkStrings() // fork
+  const [forkDefaultTab] = useDefaultProfileTab() // fork
   const repliesSectionRef = useRef<SectionRef>(null)
   const mediaSectionRef = useRef<SectionRef>(null)
   const videosSectionRef = useRef<SectionRef>(null)
@@ -266,7 +278,9 @@ function ProfileScreenLoaded({
   const sectionTitles = [
     showFiltersTab ? _(msg`Labels`) : undefined,
     showListsTab && hasLabeler ? _(msg`Lists`) : undefined,
-    showPostsTab ? _(msg`Posts`) : undefined,
+    showPostsTab ? forkStrings.tabAll : undefined, // fork: was `Posts`
+    showPostsTab ? forkStrings.tabAuthored : undefined, // fork
+    showPostsTab ? forkStrings.tabReposts : undefined, // fork
     showRepliesTab ? _(msg`Replies`) : undefined,
     showMediaTab ? _(msg`Media`) : undefined,
     showVideosTab ? _(msg`Videos`) : undefined,
@@ -279,6 +293,8 @@ function ProfileScreenLoaded({
   let nextIndex = 0
   let filtersIndex: number | null = null
   let postsIndex: number | null = null
+  let authoredIndex: number | null = null // fork
+  let repostsIndex: number | null = null // fork
   let repliesIndex: number | null = null
   let mediaIndex: number | null = null
   let videosIndex: number | null = null
@@ -294,6 +310,8 @@ function ProfileScreenLoaded({
   }
   if (showPostsTab) {
     postsIndex = nextIndex++
+    authoredIndex = nextIndex++ // fork
+    repostsIndex = nextIndex++ // fork
   }
   if (showRepliesTab) {
     repliesIndex = nextIndex++
@@ -317,19 +335,24 @@ function ProfileScreenLoaded({
     listsIndex = nextIndex++
   }
 
-  const initialPage = getProfileTabIndex(
-    tab,
-    {
-      posts: postsIndex,
-      replies: repliesIndex,
-      media: mediaIndex,
-      videos: videosIndex,
-      feeds: feedsIndex,
-      'starter-packs': starterPacksIndex,
-      lists: listsIndex,
-    },
-    0,
-  )
+  const tabIndexes = {
+    posts: postsIndex,
+    authored: authoredIndex, // fork
+    reposts: repostsIndex, // fork
+    replies: repliesIndex,
+    media: mediaIndex,
+    videos: videosIndex,
+    feeds: feedsIndex,
+    'starter-packs': starterPacksIndex,
+    lists: listsIndex,
+  }
+  // fork: the settings default only applies when the URL names no tab, and
+  // 'posts' keeps upstream's first-tab behavior (Labels on labelers).
+  const defaultIndex =
+    forkDefaultTab === 'posts'
+      ? 0
+      : getProfileTabIndex(forkDefaultTab, tabIndexes, 0)
+  const initialPage = getProfileTabIndex(tab, tabIndexes, defaultIndex)
   const [currentPage, setCurrentPage] = useState(initialPage)
 
   const scrollSectionToTop = useCallback(
@@ -338,6 +361,10 @@ function ProfileScreenLoaded({
         labelsSectionRef.current?.scrollToTop()
       } else if (index === postsIndex) {
         postsSectionRef.current?.scrollToTop()
+      } else if (index === authoredIndex) {
+        authoredSectionRef.current?.scrollToTop()
+      } else if (index === repostsIndex) {
+        repostsSectionRef.current?.scrollToTop()
       } else if (index === repliesIndex) {
         repliesSectionRef.current?.scrollToTop()
       } else if (index === mediaIndex) {
@@ -357,6 +384,8 @@ function ProfileScreenLoaded({
     [
       filtersIndex,
       postsIndex,
+      authoredIndex,
+      repostsIndex,
       repliesIndex,
       mediaIndex,
       videosIndex,
@@ -507,6 +536,35 @@ function ProfileScreenLoaded({
                     : undefined
                 }
                 postFeedRef={postFeedRef}
+              />
+            )
+          : null}
+        {showPostsTab /* fork: own posts tab */
+          ? ({headerHeight, isFocused, scrollElRef}) => (
+              <ProfileFeedSection
+                ref={authoredSectionRef}
+                feed={forkFeedDescriptor(profile.did, FORK_AUTHORED_FILTER)}
+                headerHeight={headerHeight}
+                isFocused={isFocused}
+                scrollElRef={scrollElRef as ListRef}
+                ignoreFilterFor={profile.did}
+                setScrollViewTag={setScrollViewTag}
+                emptyStateMessage={forkStrings.emptyAuthored}
+              />
+            )
+          : null}
+        {showPostsTab /* fork: plain reposts tab */
+          ? ({headerHeight, isFocused, scrollElRef}) => (
+              <ProfileFeedSection
+                ref={repostsSectionRef}
+                feed={forkFeedDescriptor(profile.did, FORK_REPOSTS_FILTER)}
+                headerHeight={headerHeight}
+                isFocused={isFocused}
+                scrollElRef={scrollElRef as ListRef}
+                ignoreFilterFor={profile.did}
+                setScrollViewTag={setScrollViewTag}
+                emptyStateMessage={forkStrings.emptyReposts}
+                emptyStateIcon={RepostIcon}
               />
             )
           : null}

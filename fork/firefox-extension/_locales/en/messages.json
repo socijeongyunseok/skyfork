@@ -1,0 +1,11 @@
+{
+  "extName": {"message": "Profile Tabs for Bluesky (personal)"},
+  "extDescription": {"message": "Adds All / Own posts / Reposts views to profile posts on bsky.app. Unofficial, not affiliated with Bluesky."},
+  "modeAll": {"message": "All"},
+  "modeAuthored": {"message": "Own posts"},
+  "modeReposts": {"message": "Reposts"},
+  "groupLabel": {"message": "Filter profile posts"},
+  "optionsTitle": {"message": "Default view"},
+  "optionsHelp": {"message": "Which view the profile Posts tab starts in when you open a profile."},
+  "saved": {"message": "Saved"}
+}

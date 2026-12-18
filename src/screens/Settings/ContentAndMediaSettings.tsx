@@ -32,6 +32,7 @@ import * as Layout from '#/components/Layout'
 import * as Toast from '#/components/Toast'
 import {useAnalytics} from '#/analytics'
 import {IS_NATIVE} from '#/env'
+import {DefaultProfileTabSetting} from '#/fork/DefaultProfileTabSetting'
 
 type Props = NativeStackScreenProps<
   CommonNavigatorParams,
@@ -126,6 +127,8 @@ export function ContentAndMediaSettingsScreen({}: Props) {
               <Trans>Your interests</Trans>
             </SettingsList.ItemText>
           </SettingsList.LinkItem>
+          <SettingsList.Divider />
+          <DefaultProfileTabSetting /* fork */ />
           <SettingsList.Divider />
           {postViewCountsEnabled && (
             <>

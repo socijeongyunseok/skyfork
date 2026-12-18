@@ -1,0 +1,11 @@
+{
+  "extName": {"message": "Bluesky 프로필 탭 (개인용)"},
+  "extDescription": {"message": "bsky.app 프로필 게시물에 전체 / 작성글 / 재게시 보기를 추가합니다. 비공식이며 Bluesky와 무관합니다."},
+  "modeAll": {"message": "전체"},
+  "modeAuthored": {"message": "작성글"},
+  "modeReposts": {"message": "재게시"},
+  "groupLabel": {"message": "프로필 게시물 필터"},
+  "optionsTitle": {"message": "기본 보기"},
+  "optionsHelp": {"message": "프로필을 열 때 게시물 탭이 처음 보여 줄 보기입니다."},
+  "saved": {"message": "저장됨"}
+}

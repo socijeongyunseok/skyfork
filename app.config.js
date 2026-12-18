@@ -643,3 +643,11 @@ module.exports = function (_config) {
     },
   }
 }
+
+// fork: separate applicationId, branding, no OTA/Sentry. See fork/app-config.js
+/** @type {(config: any) => {expo: import('@expo/config-types').ExpoConfig}} */
+const upstreamConfig = module.exports
+/** @type {typeof upstreamConfig} */
+const forkConfig = config =>
+  require('./fork/app-config.js')(upstreamConfig(config))
+module.exports = forkConfig

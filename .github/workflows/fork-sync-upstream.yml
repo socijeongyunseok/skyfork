@@ -1,0 +1,80 @@
+# Fork: merge bluesky-social/social-app main into fork/main once a week,
+# run the fork's checks, push, and start an APK build.
+#
+# Pushing a merge that touches .github/workflows needs a token with the
+# "workflows" permission, which GITHUB_TOKEN never has. Create a fine-grained
+# personal access token for this repo only (Contents: read/write,
+# Workflows: read/write, Actions: read/write) and store it as FORK_SYNC_TOKEN.
+# On a merge conflict the job opens an issue instead of pushing.
+name: fork-sync-upstream
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 18 * * 0' # Mondays 03:17 KST
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  sync:
+    if: github.repository != 'bluesky-social/social-app'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: fork/main
+          fetch-depth: 0
+          token: ${{ secrets.FORK_SYNC_TOKEN }}
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: package.json
+          cache: pnpm
+
+      - name: Merge upstream
+        id: merge
+        run: |
+          git config user.name "fork-sync"
+          git config user.email "fork-sync@users.noreply.github.com"
+          git remote add upstream https://github.com/bluesky-social/social-app.git
+          git fetch upstream main
+          if git merge --no-edit upstream/main; then
+            echo "conflict=false" >> "$GITHUB_OUTPUT"
+          else
+            git diff --name-only --diff-filter=U > conflicts.txt
+            git merge --abort
+            echo "conflict=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Report conflict
+        if: steps.merge.outputs.conflict == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "Upstream merge into fork/main conflicts in:"
+            echo '```'; cat conflicts.txt; echo '```'
+            echo "Run fork/scripts/sync-upstream.sh locally and resolve; see fork/FORK_CHANGES.md."
+          } > body.md
+          gh issue create --title "Upstream sync conflict $(date -u +%F)" --body-file body.md
+          exit 1
+
+      - name: Checks
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm intl:compile
+          npx tsc --project ./tsconfig.check.web.json
+          npx tsc --project ./tsconfig.check.android.json
+          NODE_ENV=test npx jest --forceExit src/fork src/state/queries src/lib/api/feed src/lib/routes
+          node --test fork/firefox-extension/test/
+
+      - name: Push and build
+        env:
+          GH_TOKEN: ${{ secrets.FORK_SYNC_TOKEN }}
+        run: |
+          git push origin HEAD:fork/main
+          gh workflow run fork-android-apk.yml --ref fork/main

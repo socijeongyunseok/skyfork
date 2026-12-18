@@ -39,6 +39,8 @@ import {DEFAULT_LOGGED_OUT_PREFERENCES} from '#/state/queries/preferences/const'
 import {useAppviewClient, useSession} from '#/state/session'
 import * as userActionHistory from '#/state/userActionHistory'
 import {KnownError} from '#/view/com/posts/PostFeedErrorMessage'
+import {ForkFilteredAuthorFeedAPI} from '#/fork/ForkFilteredAuthorFeedAPI'
+import {isForkProfileFilter} from '#/fork/profileFilters'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {useFeedTuners} from '../preferences/feed-tuners'
@@ -454,6 +456,13 @@ function createApi({
     }
   } else if (feedDesc.startsWith('author')) {
     const [__, actor, filter] = feedDesc.split('|')
+    if (isForkProfileFilter(filter)) {
+      return new ForkFilteredAuthorFeedAPI({
+        client,
+        actor: actor as AtIdentifierString,
+        filter,
+      })
+    }
     /*
      * The descriptor is split out of an internally-built string, so neither the
      * actor identifier nor the filter token is narrowed by the compiler here.
