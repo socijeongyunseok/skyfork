@@ -68,6 +68,7 @@ jobs:
 
       - name: Fork checks
         run: |
+          pnpm intl:compile
           npx tsc --project ./tsconfig.check.android.json
           NODE_ENV=test npx jest --forceExit src/fork src/state/queries src/lib/api/feed
 
