@@ -302,7 +302,7 @@
     "@react-native/babel-preset": "0.88.1",
     "@react-native/jest-preset": "0.88.1",
     "@react-native/typescript-config": "0.88.1",
-    "@testing-library/react-native": "^13.2.0",
+    "@testing-library/react-native": "^14.1.1",
     "@types/jest": "30.0.0",
     "@types/lodash.chunk": "^4.2.7",
     "@types/lodash.debounce": "^4.0.7",
