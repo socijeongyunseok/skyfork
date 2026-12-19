@@ -26,7 +26,7 @@ jobs:
   apk:
     if: github.repository != 'bluesky-social/social-app'
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 340
     steps:
       - name: Free disk space
         run: |
@@ -91,7 +91,8 @@ jobs:
           FORK_APP_NAME: ${{ vars.FORK_APP_NAME }}
           FORK_ANDROID_PACKAGE: ${{ vars.FORK_ANDROID_PACKAGE }}
           FORK_SKIP_INSTALL: '1'
-          GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx6g
+          GRADLE_OPTS: -Dorg.gradle.workers.max=2 -Dorg.gradle.jvmargs=-Xmx3g
+          NODE_OPTIONS: --max-old-space-size=3072
         run: fork/scripts/build-apk.sh
 
       - name: Remove keystore
