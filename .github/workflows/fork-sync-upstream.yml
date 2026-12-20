@@ -14,8 +14,9 @@ on:
     - cron: '17 18 * * 0' # Mondays 03:17 KST
 
 permissions:
-  contents: read
+  contents: write
   issues: write
+  actions: write
 
 jobs:
   sync:
@@ -27,7 +28,7 @@ jobs:
         with:
           ref: fork/main
           fetch-depth: 0
-          token: ${{ secrets.FORK_SYNC_TOKEN }}
+          token: ${{ secrets.FORK_SYNC_TOKEN || github.token }}
 
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -74,7 +75,7 @@ jobs:
 
       - name: Push and build
         env:
-          GH_TOKEN: ${{ secrets.FORK_SYNC_TOKEN }}
+          GH_TOKEN: ${{ secrets.FORK_SYNC_TOKEN || github.token }}
         run: |
           git push origin HEAD:fork/main
           gh workflow run fork-android-apk.yml --ref fork/main

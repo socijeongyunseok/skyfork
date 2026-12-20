@@ -10,17 +10,13 @@ name: fork-android-apk
 
 on:
   workflow_dispatch:
-  push:
-    branches: [fork/main]
-    tags: ['fork-v*']
-    paths-ignore: ['**.md', 'fork/firefox-extension/**']
 
 concurrency:
   group: fork-android-apk-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
-  contents: write # only used to attach the APK to a release on fork-v* tags
+  contents: read
 
 jobs:
   apk:
@@ -91,22 +87,19 @@ jobs:
           FORK_APP_NAME: ${{ vars.FORK_APP_NAME }}
           FORK_ANDROID_PACKAGE: ${{ vars.FORK_ANDROID_PACKAGE }}
           FORK_SKIP_INSTALL: '1'
-          GRADLE_OPTS: -Dorg.gradle.workers.max=2 -Dorg.gradle.jvmargs=-Xmx3g
-          NODE_OPTIONS: --max-old-space-size=3072
+          GRADLE_OPTS: -Dorg.gradle.workers.max=4 -Dorg.gradle.jvmargs=-Xmx4g
+          NODE_OPTIONS: --max-old-space-size=4096
         run: fork/scripts/build-apk.sh
 
       - name: Remove keystore
         if: always()
         run: rm -rf "$RUNNER_TEMP/ks"
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: skyfork-apk
-          path: fork/out/apk/*.apk
-          retention-days: 14
-
-      - name: Attach to release (tags only)
-        if: startsWith(github.ref, 'refs/tags/fork-v')
+      - name: Publish APK to private releases repo
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" fork/out/apk/*.apk --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --notes "Personal build. Not affiliated with Bluesky."
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+        run: |
+          APK=$(ls fork/out/apk/*.apk)
+          TAG="build-$(date -u +%Y%m%d-%H%M)-${GITHUB_SHA::7}"
+          gh release create "$TAG" "$APK" --repo socijeongyunseok/skyfork-releases \
+            --title "$TAG" --notes "Built from ${GITHUB_SHA}. Personal build, not affiliated with Bluesky."
