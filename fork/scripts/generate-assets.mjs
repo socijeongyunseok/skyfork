@@ -18,8 +18,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const out = path.join(root, 'assets')
 fs.mkdirSync(out, {recursive: true})
 
-const GREEN = '#3A5A40'
-const GREEN_DARK = '#1F3324'
+const GREEN = '#A4083C'
+const GREEN_DARK = '#890D37'
 
 // A three-tined fork over a small arc: "fork" of the app, nothing more.
 function glyph(color, scale = 1) {
@@ -64,8 +64,8 @@ await png('splash-logo.png', glyph('#FFFFFF', 1), null, 306)
 // Landing-screen illustrations: same file names and sizes as upstream's
 // assets/illustrations/, so they can be dropped in at build time.
 async function illustration(name, w, h, dark) {
-  const sky = dark ? ['#0E1A12', GREEN_DARK] : ['#DDE8D5', '#A7C4A0']
-  const hills = dark ? ['#2C4A33', '#1A2E1F'] : ['#6E9468', GREEN]
+  const sky = dark ? ['#070819', '#1B1D35'] : ['#F1EEE5', '#D3BFF5']
+  const hills = dark ? [GREEN_DARK, '#343C77'] : ['#B98FA9', GREEN]
   const body = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
     <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/>

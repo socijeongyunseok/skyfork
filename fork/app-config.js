@@ -18,8 +18,8 @@ const ADAPTIVE_FG = `${ASSET_DIR}/adaptive-foreground.png`
 const ADAPTIVE_MONO = `${ASSET_DIR}/adaptive-monochrome.png`
 const NOTIFICATION_ICON = `${ASSET_DIR}/notification.png`
 const SPLASH_LOGO = `${ASSET_DIR}/splash-logo.png`
-const BRAND_COLOR = '#3A5A40'
-const BRAND_COLOR_DARK = '#1F3324'
+const BRAND_COLOR = '#A4083C'
+const BRAND_COLOR_DARK = '#890D37'
 
 /** @param {any} plugin */
 function pluginName(plugin) {
