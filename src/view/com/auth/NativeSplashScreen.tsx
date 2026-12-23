@@ -3,7 +3,6 @@ import {View} from 'react-native'
 import Animated, {FadeIn, FadeOut} from 'react-native-reanimated'
 import {useSafeAreaFrame} from 'react-native-safe-area-context'
 import {BlurView} from 'expo-blur'
-import {Image, type ImageContentPosition} from 'expo-image'
 import {msg} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react'
 import {Trans} from '@lingui/react/macro'
@@ -13,34 +12,10 @@ import {Logo} from '#/view/icons/Logo'
 import {Logotype} from '#/view/icons/Logotype'
 import {atoms as a, useBreakpoints, useTheme} from '#/alf'
 import {Button, ButtonText} from '#/components/Button'
-// @ts-expect-error
-import phoneArt from '../../../../assets/illustrations/illustration-mobile.webp'
-// @ts-expect-error
-import darkPhoneArt from '../../../../assets/illustrations/illustration-mobile-dark.webp'
-// @ts-expect-error
-import darkSafeArt from '../../../../assets/illustrations/illustration-mobile-dark-safe.webp'
-// @ts-expect-error
-import safeArt from '../../../../assets/illustrations/illustration-mobile-safe.webp'
+import {LoginArt, useLoginLook} from '#/fork/theme/LoginArt'
 
-const ART = {
-  phone: {light: phoneArt, dark: darkPhoneArt},
-  safe: {light: safeArt, dark: darkSafeArt},
-}
-
-/**
- * The phone art extends the illustration with extra sky above and flat green
- * ground below for the buttons to sit on. Those extensions only line up with
- * the artwork in the middle: further out they cut through a cloud and a man's
- * legs. Cover-cropping keeps the cuts offscreen up to 9:16, which is as wide as
- * phones get, so anything wider shows the unextended "safe" art instead.
- */
+/** Phones up to 9:16 have flat ground behind the bottom button. */
 const MAX_PHONE_ART_ASPECT_RATIO = 0.57
-
-/**
- * When the safe art is cropped top and bottom, take more from the bottom so
- * the logo stays on the sky.
- */
-const SAFE_ART_POSITION: ImageContentPosition = {top: '25%', left: '50%'}
 
 export function NativeSplashScreen({
   onPressSignin,
@@ -64,27 +39,30 @@ export function NativeSplashScreen({
   const frame = useSafeAreaFrame()
   const [size, setSize] = useState<{width: number; height: number}>()
   const {width, height} = size ?? frame
-  const isPhoneShaped = width / height <= MAX_PHONE_ART_ASPECT_RATIO
+  // fork: pictures have no flat ground for the button either
+  const {isPicture, logoFill} = useLoginLook()
+  const isPhoneShaped =
+    !isPicture && width / height <= MAX_PHONE_ART_ASPECT_RATIO
 
   const styles = useMemo(() => {
-    const logoFill = isDarkMode ? 'white' : t.palette.primary_500
     return {
       logoFill,
-      logoShadow: isDarkMode
-        ? [
-            {
-              shadowColor: logoFill,
-              shadowRadius: 8,
-              shadowOpacity: 0.5,
-              shadowOffset: {
-                width: 0,
-                height: 0,
+      logoShadow:
+        isDarkMode || isPicture
+          ? [
+              {
+                shadowColor: logoFill,
+                shadowRadius: 8,
+                shadowOpacity: 0.5,
+                shadowOffset: {
+                  width: 0,
+                  height: 0,
+                },
               },
-            },
-          ]
-        : [],
+            ]
+          : [],
     }
-  }, [t, isDarkMode])
+  }, [logoFill, isPicture, isDarkMode])
 
   return (
     <>
@@ -96,14 +74,7 @@ export function NativeSplashScreen({
             setSize({width: layout.width, height: layout.height})
           }
         }}>
-        <Image
-          accessibilityIgnoresInvertColors
-          source={
-            ART[isPhoneShaped ? 'phone' : 'safe'][isDarkMode ? 'dark' : 'light']
-          }
-          contentPosition={isPhoneShaped ? 'center' : SAFE_ART_POSITION}
-          style={[a.absolute, a.inset_0]}
-        />
+        <LoginArt /* fork: was the commissioned illustration */ />
       </View>
 
       <Animated.View

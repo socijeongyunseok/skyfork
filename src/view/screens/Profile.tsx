@@ -33,7 +33,6 @@ import {useResolveDidQuery} from '#/state/queries/resolve-uri'
 import {useAppviewClient, useSession} from '#/state/session'
 import {ProfileFeedgens} from '#/view/com/feeds/ProfileFeedgens'
 import {ProfileLists} from '#/view/com/lists/ProfileLists'
-import {PagerWithHeader} from '#/view/com/pager/PagerWithHeader'
 import {type PostFeedRef} from '#/view/com/posts/PostFeed'
 import {ErrorScreen} from '#/view/com/util/error/ErrorScreen'
 import {FAB} from '#/view/com/util/fab/FAB'
@@ -55,6 +54,7 @@ import {ScreenHider} from '#/components/moderation/ScreenHider'
 import {ProfileStarterPacks} from '#/components/StarterPack/ProfileStarterPacks'
 import {useDefaultProfileTab} from '#/fork/defaultProfileTab'
 import {useForkStrings} from '#/fork/i18n'
+import {GroupedPager} from '#/fork/profile/GroupedPager'
 import {
   FORK_AUTHORED_FILTER,
   FORK_REPOSTS_FILTER,
@@ -475,7 +475,12 @@ function ProfileScreenLoaded({
       style={styles.container}
       screenDescription={_(msg`user`)}
       modui={moderation.ui('profileView')}>
-      <PagerWithHeader
+      <GroupedPager // fork: was PagerWithHeader
+        sections={{
+          ...tabIndexes,
+          labels: filtersIndex,
+          likes: likesIndex,
+        }}
         testID="profilePager"
         initialPage={initialPage}
         isHeaderReady={!showPlaceholder}
@@ -708,7 +713,7 @@ function ProfileScreenLoaded({
               />
             )
           : null}
-      </PagerWithHeader>
+      </GroupedPager>
       {hasSession && (
         <FAB
           testID="composeFAB"

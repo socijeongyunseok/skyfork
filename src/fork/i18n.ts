@@ -127,6 +127,32 @@ const en = {
   settingsTitle: 'Skyfork settings',
   settingsClose: 'Close',
   cancel: 'Cancel',
+
+  // Appearance
+  accentTitle: 'Accent color',
+  accentCustom: 'Your own color',
+  accentNote:
+    'The app nudges it lighter or darker where text would be hard to read.',
+  accentNames: {
+    burgundy: 'Burgundy',
+    blue: 'Blue',
+    teal: 'Teal',
+    green: 'Green',
+    orange: 'Orange',
+    pink: 'Pink',
+    purple: 'Purple',
+    gray: 'Gray',
+  },
+  loginTitle: 'Sign-in screen background',
+  loginBackgrounds: {
+    hills: 'Hills in the accent color',
+    sky: 'Blue sky',
+    photo: 'Choose a photo',
+  },
+  loginPhotoFailed: 'Couldn’t use this photo',
+
+  // Profile tabs
+  tabHasMenu: 'Press again to see more',
 }
 
 type ForkStrings = typeof en
@@ -250,6 +276,31 @@ const ko: ForkStrings = {
   settingsTitle: 'Skyfork 설정',
   settingsClose: '닫기',
   cancel: '취소',
+
+  // Appearance
+  accentTitle: '강조색',
+  accentCustom: '직접 입력',
+  accentNote: '글자가 잘 안 보일 자리에서는 앱이 밝기를 조금 조절합니다.',
+  accentNames: {
+    burgundy: '버건디',
+    blue: '파랑',
+    teal: '청록',
+    green: '초록',
+    orange: '주황',
+    pink: '분홍',
+    purple: '보라',
+    gray: '회색',
+  },
+  loginTitle: '로그인 화면 배경',
+  loginBackgrounds: {
+    hills: '강조색 언덕',
+    sky: '파란 하늘',
+    photo: '사진 고르기',
+  },
+  loginPhotoFailed: '이 사진을 쓸 수 없습니다',
+
+  // Profile tabs
+  tabHasMenu: '한 번 더 누르면 다른 항목을 고를 수 있습니다',
 }
 
 export function getForkStrings(locale: string | undefined): ForkStrings {

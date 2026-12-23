@@ -1,13 +1,8 @@
-import {
-  createThemes,
-  DEFAULT_PALETTE,
-  DEFAULT_SUBDUED_PALETTE,
-} from '@bsky.app/alf'
+// fork: was built from alf's default palettes
+import {getAccentColor} from '#/fork/prefs'
+import {createForkThemes} from '#/fork/theme/palette'
 
-const DEFAULT_THEMES = createThemes({
-  defaultPalette: DEFAULT_PALETTE,
-  subduedPalette: DEFAULT_SUBDUED_PALETTE,
-})
+const DEFAULT_THEMES = createForkThemes(getAccentColor())
 
 export const themes = {
   lightPalette: DEFAULT_THEMES.light.palette,

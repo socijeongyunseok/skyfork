@@ -8,12 +8,16 @@ import {useCallback} from 'react'
 
 import {Storage, useStorage} from '#/storage'
 import {type ForkDefaultTab} from './defaultProfileTab'
+import {DEFAULT_ACCENT, parseHex} from './theme/palette'
 
 export const UNDO_SECONDS_OPTIONS = [0, 5, 10, 20, 30] as const
 export type UndoSeconds = (typeof UNDO_SECONDS_OPTIONS)[number]
 export const DEFAULT_UNDO_SECONDS: UndoSeconds = 5
 
 export const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite'
+
+export const LOGIN_BACKGROUNDS = ['hills', 'sky', 'photo'] as const
+export type LoginBackground = (typeof LOGIN_BACKGROUNDS)[number]
 
 export type ForkPrefsSchema = {
   defaultProfileTab: ForkDefaultTab
@@ -23,6 +27,10 @@ export type ForkPrefsSchema = {
   /** Never exported in backups and never logged. */
   geminiApiKey: string
   geminiModel: string
+  accentColor: string
+  loginBackground: LoginBackground
+  /** File name inside the app's documents folder. */
+  loginPhoto: string
 }
 
 export const forkPrefs = new Storage<[], ForkPrefsSchema>({id: 'fork_prefs'})
@@ -35,6 +43,10 @@ export function normalizeUndoSeconds(value: unknown): UndoSeconds {
 
 export function getUndoSeconds(): UndoSeconds {
   return normalizeUndoSeconds(forkPrefs.get(['undoSeconds']))
+}
+
+export function getAccentColor(): string {
+  return parseHex(forkPrefs.get(['accentColor'])) ?? DEFAULT_ACCENT
 }
 
 export function isHistoryEnabled(): boolean {
@@ -64,6 +76,9 @@ const KEYS = {
   geminiDisabled: ['geminiDisabled'] as ['geminiDisabled'],
   geminiApiKey: ['geminiApiKey'] as ['geminiApiKey'],
   geminiModel: ['geminiModel'] as ['geminiModel'],
+  accentColor: ['accentColor'] as ['accentColor'],
+  loginBackground: ['loginBackground'] as ['loginBackground'],
+  loginPhoto: ['loginPhoto'] as ['loginPhoto'],
 }
 
 export function useUndoSeconds() {
@@ -90,4 +105,22 @@ export function useGeminiPrefs() {
     model: model ?? '',
     setModel,
   }
+}
+
+export function useAccentColor() {
+  const [value, setValue] = useStorage(forkPrefs, KEYS.accentColor)
+  return [parseHex(value) ?? DEFAULT_ACCENT, setValue] as const
+}
+
+export function useLoginBackground() {
+  const [value, setValue] = useStorage(forkPrefs, KEYS.loginBackground)
+  const [photo, setPhoto] = useStorage(forkPrefs, KEYS.loginPhoto)
+  const isUsable =
+    value && LOGIN_BACKGROUNDS.includes(value) && (value !== 'photo' || photo)
+  return {
+    background: isUsable ? value : 'hills',
+    setBackground: setValue,
+    photo,
+    setPhoto,
+  } as const
 }
