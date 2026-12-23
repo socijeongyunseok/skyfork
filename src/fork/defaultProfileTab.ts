@@ -1,12 +1,11 @@
 /*
- * Device-local "default profile tab" preference.
- *
- * Uses its own MMKV instance instead of `#/storage/schema` or the persisted
- * state schema, so upstream schema changes never conflict with the fork.
+ * Device-local "default profile tab" preference. Stored with the other fork
+ * settings in `./prefs`.
  */
 import {useCallback} from 'react'
 
-import {Storage, useStorage} from '#/storage'
+import {useStorage} from '#/storage'
+import {forkPrefs} from './prefs'
 
 export const FORK_DEFAULT_TABS = [
   'posts',
@@ -18,12 +17,6 @@ export const FORK_DEFAULT_TABS = [
 ] as const
 
 export type ForkDefaultTab = (typeof FORK_DEFAULT_TABS)[number]
-
-type ForkPrefsSchema = {
-  defaultProfileTab: ForkDefaultTab
-}
-
-export const forkPrefs = new Storage<[], ForkPrefsSchema>({id: 'fork_prefs'})
 
 // Stable reference: `useStorage` subscribes with this array as a dependency.
 const KEY: ['defaultProfileTab'] = ['defaultProfileTab']

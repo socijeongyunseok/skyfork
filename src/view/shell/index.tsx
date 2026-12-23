@@ -50,6 +50,7 @@ import {RedirectOverlay} from '#/ageAssurance/components/RedirectOverlay'
 import {PassiveAnalytics} from '#/analytics/PassiveAnalytics'
 import {IS_ANDROID, IS_IOS, IS_LIQUID_GLASS} from '#/env'
 import {RoutesContainer, TabsNavigator} from '#/Navigation'
+import {ForkGlobals} from '../../fork/ui/ForkGlobals'
 import {Composer} from './Composer'
 import {DrawerContent} from './Drawer'
 
@@ -118,6 +119,7 @@ function ShellInner() {
       <AgeAssuranceRedirectDialog />
       <InAppBrowserConsentDialog />
       <LinkWarningDialog />
+      <ForkGlobals /* fork */ />
       <Lightbox />
       <NuxDialogs />
       <GlobalReportDialog />

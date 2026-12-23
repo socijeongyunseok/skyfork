@@ -16,6 +16,8 @@ import * as toast from '#/components/Toast'
 import {useAnalytics} from '#/analytics'
 import {type BookmarkEntryPoint} from '#/analytics/metrics/types'
 import {useFeedItemFeedback} from '#/features/feedFeedback'
+import {openForkDialog} from '#/fork/ui/dialogs'
+import {showSavedToast} from '#/fork/ui/savedToast'
 import {type app} from '#/lexicons'
 import {PostControlButton, PostControlButtonIcon} from './PostControlButton'
 
@@ -46,7 +48,20 @@ export const BookmarkButton = memo(function BookmarkButton({
       active={isBookmarked}
       activeColor={t.palette.primary_500}
       label={isBookmarked ? l`Remove from saved posts` : l`Add to saved posts`}
-      onPress={() => requireAuth(toggleBookmark)}
+      onPress={() =>
+        requireAuth(async () => {
+          // fork: offer to put it in a folder
+          if ((await toggleBookmark()) === 'saved') showSavedToast(post.uri)
+        })
+      }
+      onLongPress={() =>
+        requireAuth(async () => {
+          // fork: straight to the folder picker
+          if (isBookmarked || (await toggleBookmark()) === 'saved') {
+            openForkDialog({type: 'folders', uri: post.uri})
+          }
+        })
+      }
       hitSlop={hitSlop}>
       <PostControlButtonIcon icon={isBookmarked ? BookmarkFilled : Bookmark} />
     </PostControlButton>

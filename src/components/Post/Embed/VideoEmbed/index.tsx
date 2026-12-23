@@ -24,6 +24,7 @@ import {PlayButtonIcon} from '#/components/video/PlayButtonIcon'
 import {useAnalytics} from '#/analytics'
 import {IS_ANDROID} from '#/env'
 import {useVideoWatchBinding} from '#/features/feedFeedback'
+import {recordVideoWatched} from '#/fork/library/history'
 import {type app} from '#/lexicons'
 import {GifPresentationControls} from './GifPresentationControls'
 import {VideoEmbedInnerNative} from './VideoEmbedInner/VideoEmbedInnerNative'
@@ -226,6 +227,7 @@ function InnerWrapper({embed, post}: Props) {
         }}
         onPlaybackModeChange={mode => {
           durationTracker.setMode(mode)
+          if (mode.fullscreen && post) recordVideoWatched(post) // fork
           if (mode.fullscreen !== undefined) {
             isFullscreen.current = mode.fullscreen
             updateForeground()
@@ -243,6 +245,7 @@ function InnerWrapper({embed, post}: Props) {
           })
         }}
         ref={ref}
+        forkPost={post}
       />
       <ImageBackground
         source={{uri: embed.thumbnail}}

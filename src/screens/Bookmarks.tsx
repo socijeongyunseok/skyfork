@@ -38,6 +38,7 @@ import * as toast from '#/components/Toast'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
 import {IS_IOS} from '#/env'
+import {ForkLibrary, useForkBookmarkFilter} from '#/fork/ui/Library'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 
@@ -63,7 +64,9 @@ export function BookmarksScreen({}: Props) {
         </Layout.Header.Content>
         <Layout.Header.Slot />
       </Layout.Header.Outer>
-      <BookmarksInner />
+      <ForkLibrary /* fork: history tab, search and folders */>
+        <BookmarksInner />
+      </ForkLibrary>
     </Layout.Screen>
   )
 }
@@ -165,9 +168,18 @@ function BookmarksInner() {
 
   const isEmpty = items.length === 1 && items[0]?.type === 'empty'
 
+  // fork
+  const forkFilter = useForkBookmarkFilter(items, {
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+    hasError: !!error,
+  })
+
   return (
     <List
-      data={items}
+      data={forkFilter.items} // fork: was `items`
+      ListEmptyComponent={forkFilter.emptyComponent} // fork
       renderItem={renderItem}
       keyExtractor={keyExtractor}
       refreshing={isPTRing}

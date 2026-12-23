@@ -18,6 +18,7 @@ import {useDialogContext} from '#/components/Dialog'
 import {useGlobalDialogsControlContext} from '#/components/dialogs/Context'
 import {useAnalytics} from '#/analytics'
 import {IS_NATIVE} from '#/env'
+import {recordLinkOpened} from '#/fork/library/history'
 
 export function useOpenLink({
   preferNativeApp = false,
@@ -38,6 +39,7 @@ export function useOpenLink({
       }
 
       if (!isBskyAppUrl(url)) {
+        recordLinkOpened(url) // fork
         ax.metric('link:clicked', {
           domain: toNiceDomain(url),
           url,

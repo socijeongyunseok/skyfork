@@ -36,6 +36,7 @@ import {NoAccessScreen} from '#/ageAssurance/components/NoAccessScreen'
 import {RedirectOverlay} from '#/ageAssurance/components/RedirectOverlay'
 import {PassiveAnalytics} from '#/analytics/PassiveAnalytics'
 import {FlatNavigator, RoutesContainer} from '#/Navigation'
+import {ForkGlobals} from '../../fork/ui/ForkGlobals'
 import {Composer} from './Composer'
 import {DrawerContent} from './Drawer'
 
@@ -71,6 +72,7 @@ function ShellInner() {
       <EmailDialog />
       <AgeAssuranceRedirectDialog />
       <LinkWarningDialog />
+      <ForkGlobals /* fork */ />
       <Lightbox />
       <NuxDialogs />
       <GlobalReportDialog />

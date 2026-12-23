@@ -33,6 +33,7 @@ import * as Toast from '#/components/Toast'
 import {useAnalytics} from '#/analytics'
 import {IS_NATIVE} from '#/env'
 import {DefaultProfileTabSetting} from '#/fork/DefaultProfileTabSetting'
+import {ForkSettingsItem} from '#/fork/ui/ForkSettingsItem'
 
 type Props = NativeStackScreenProps<
   CommonNavigatorParams,
@@ -128,6 +129,7 @@ export function ContentAndMediaSettingsScreen({}: Props) {
             </SettingsList.ItemText>
           </SettingsList.LinkItem>
           <SettingsList.Divider />
+          <ForkSettingsItem /* fork */ />
           <DefaultProfileTabSetting /* fork */ />
           <SettingsList.Divider />
           {postViewCountsEnabled && (

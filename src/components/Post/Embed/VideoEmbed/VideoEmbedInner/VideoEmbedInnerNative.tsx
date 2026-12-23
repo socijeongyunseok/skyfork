@@ -18,6 +18,8 @@ import {KeepAwake} from '#/components/KeepAwake'
 import {MediaInsetBorder} from '#/components/MediaInsetBorder'
 import {useReportDialogMetadataContext} from '#/components/moderation/ReportDialog/ReportDialogMetadataContext'
 import {useVideoMuteState} from '#/components/Post/Embed/VideoEmbed/VideoVolumeContext'
+import {playInPip} from '#/fork/video/pip'
+import {ForkPipButton} from '#/fork/video/PipButton'
 import {type app} from '#/lexicons'
 import {GifPresentationControls} from '../GifPresentationControls'
 import {TimeIndicator} from './TimeIndicator'
@@ -32,7 +34,10 @@ export function VideoEmbedInnerNative({
   onPlaybackProgress,
   onPlaybackModeChange,
   onError,
+  forkPost,
 }: {
+  /** fork: names the video in the small window and in history. */
+  forkPost?: app.bsky.feed.defs.PostView
   ref: React.Ref<{togglePlayback: () => void}>
   embed: app.bsky.embed.video.View
   setStatus: (status: 'playing' | 'paused') => void
@@ -70,6 +75,7 @@ export function VideoEmbedInnerNative({
   /** Set when the user presses play, so the next play isn't autoplay. */
   const userStartedPlaybackRef = useRef(false)
   const fullscreenRef = useRef(false)
+  const forkPositionRef = useRef(0) // fork: seconds into the video
 
   const [isPlaying, setIsPlaying] = useState(false)
   const [timeRemaining, setTimeRemaining] = useState(0)
@@ -131,6 +137,7 @@ export function VideoEmbedInnerNative({
         onTimeRemainingChange={e => {
           const {timeRemaining, duration} = e.nativeEvent
           setTimeRemaining(timeRemaining)
+          forkPositionRef.current = (duration ?? 0) - timeRemaining // fork
           if (Number.isFinite(timeRemaining) && timeRemaining >= 0) {
             maxTimeRemainingSeconds.current = Math.max(
               maxTimeRemainingSeconds.current,
@@ -184,6 +191,18 @@ export function VideoEmbedInnerNative({
             togglePlayback={togglePlayback}
             isPlaying={isPlaying}
             timeRemaining={timeRemaining}
+          />
+          <ForkPipButton // fork
+            onPress={() => {
+              if (isPlaying) videoRef.current?.togglePlayback()
+              // Feed videos follow this, so they don't talk over the window.
+              if (!mutedRef.current) videoRef.current?.toggleMuted()
+              playInPip({
+                video: embed,
+                post: forkPost,
+                positionSeconds: forkPositionRef.current,
+              })
+            }}
           />
           {embed.alt && (
             <AltBadgeWithDialog text={embed.alt} position="top-right" />

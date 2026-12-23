@@ -66,6 +66,7 @@ import {
   feedItemFromPostSource,
   usePostSource,
 } from '#/features/feedFeedback/postSource'
+import {useRecordPostOpened} from '#/fork/library/history'
 
 const PARENT_CHUNK_SIZE = IS_NATIVE ? 5 : 20
 const CHILDREN_CHUNK_SIZE = 50
@@ -109,6 +110,7 @@ export function PostThread({uri}: {uri: string}) {
   }, [thread.data.items])
 
   useSetPostTitle(anchor?.value.post.author)
+  useRecordPostOpened(anchor?.value.post) // fork
 
   // Track post:view event when anchor post is viewed
   const seenPostUriRef = useRef<string | null>(null)
