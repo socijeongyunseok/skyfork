@@ -25,7 +25,8 @@ upstream 파일 수정은 아래 표가 전부이며, 모두 `fork` 주석으로
 | `src/screens/Bookmarks.tsx` | `<BookmarksInner>`를 `<ForkLibrary>`로 감쌈, `useForkBookmarkFilter` 결과를 `List`의 `data`와 `ListEmptyComponent`로 넘김 | 같은 위치에 다시 넣는다 |
 | `src/components/PostControls/BookmarkButton.tsx` | `onPress`에서 저장 뒤 폴더 토스트, `onLongPress`로 폴더 선택 | 버튼의 두 속성을 다시 넣는다 |
 | `src/screens/PostThread/index.tsx` | `useRecordPostOpened(anchor?.value.post)` 한 줄 | `useSetPostTitle` 뒤에 둔다 |
-| `src/components/Post/Embed/VideoEmbed/index.tsx`, `.../VideoEmbedInner/VideoEmbedInnerNative.tsx` | 전체 화면으로 본 동영상 기록, `forkPost` 전달, `<ForkPipButton>`과 재생 위치 | 재생 버튼 묶음 옆에 다시 넣는다 |
+| `src/components/Post/Embed/VideoEmbed/index.tsx`, `.../VideoEmbedInner/VideoEmbedInnerNative.tsx` | 전체 화면으로 본 동영상 기록, `forkPost` 전달, `<ForkPipButton>`과 재생 위치, `<ForkSaveButton>` | 재생 버튼 묶음 옆에 다시 넣는다 |
+| `src/components/Post/Embed/ExternalEmbed/index.tsx` | `<GifEmbed>` 뒤에 `<ForkSaveButton>` | GIF를 그리는 곳 바로 뒤에 다시 넣는다 |
 | `src/screens/VideoFeed/index.tsx` | `timeUpdate`에서 3초 이상 본 동영상 기록 | 같은 이벤트 안에 다시 넣는다 |
 | `src/lib/hooks/useOpenLink.ts` | 외부 링크면 `recordLinkOpened(url)` | `!isBskyAppUrl(url)` 블록 안에 둔다 |
 | `src/view/shell/index.tsx`, `index.web.tsx` | `<ForkGlobals />` 한 줄 | `<LinkWarningDialog />` 뒤에 둔다 |

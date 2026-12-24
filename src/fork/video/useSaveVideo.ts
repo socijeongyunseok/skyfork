@@ -6,9 +6,9 @@ import {safeDelete} from '#/lib/media/manip'
 import {Album, Asset, usePermissions} from '#/lib/media/media-library'
 import {logger} from '#/logger'
 import * as Toast from '#/components/Toast'
-import {type app} from '#/lexicons'
 import {useForkStrings} from '../i18n'
-import {resolveBlobUrl, videoExtension} from './blob'
+import {mediaExtension, resolveBlobUrl} from './blob'
+import {type PostMedia} from './postVideo'
 
 const ALBUM = 'Skyfork'
 const saving = new Set<string>()
@@ -26,12 +26,12 @@ async function addToLibrary(path: string) {
   }
 }
 
-async function saveVideo(
-  post: app.bsky.feed.defs.PostView,
-  video: app.bsky.embed.video.View,
-) {
-  const url = await resolveBlobUrl(post.author.did, video.cid)
-  const name = `${post.author.handle}-${new AtUri(post.uri).rkey}`.replace(
+async function save(media: PostMedia) {
+  const url =
+    media.kind === 'video'
+      ? await resolveBlobUrl(media.author.did, media.video.cid)
+      : media.url
+  const name = `${media.author.handle}-${new AtUri(media.uri).rkey}`.replace(
     /[^\w.-]/g,
     '_',
   )
@@ -41,7 +41,11 @@ async function saveVideo(
     const downloaded = await File.downloadFileAsync(url, dir, {
       idempotent: true,
     })
-    const file = new File(dir, `${name}.${videoExtension(downloaded.type)}`)
+    const extension = mediaExtension(
+      downloaded.type,
+      media.kind === 'video' ? 'mp4' : 'gif',
+    )
+    const file = new File(dir, `${name}.${extension}`)
     if (downloaded.uri !== file.uri) await downloaded.move(file)
     await addToLibrary(file.uri)
   } finally {
@@ -51,38 +55,47 @@ async function saveVideo(
 
 export function useSaveVideo() {
   const s = useForkStrings()
-  const [, requestPermission, getPermission] = usePermissions({
+  // Mounted by every post menu; only ask when something is being saved.
+  const [, requestVideo, getVideo] = usePermissions({
     granularPermissions: ['video'],
-    // Every post menu mounts this; only ask when something is being saved.
+    get: false,
+  })
+  // A GIF file counts as a photo.
+  const [, requestPhoto, getPhoto] = usePermissions({
+    granularPermissions: ['photo'],
     get: false,
   })
 
   return useCallback(
-    async (
-      post: app.bsky.feed.defs.PostView,
-      video: app.bsky.embed.video.View,
-    ) => {
-      if (saving.has(video.cid)) return
-      saving.add(video.cid)
+    async (media: PostMedia) => {
+      const key = media.kind === 'video' ? media.video.cid : media.url
+      if (saving.has(key)) return
+      saving.add(key)
+      const [request, get] =
+        media.kind === 'video'
+          ? [requestVideo, getVideo]
+          : [requestPhoto, getPhoto]
       try {
-        let permission = await getPermission()
+        let permission = await get()
         if (!permission.granted && permission.canAskAgain) {
-          permission = await requestPermission()
+          permission = await request()
         }
         if (!permission.granted) {
           Toast.show(s.videoPermission, {type: 'error'})
           return
         }
-        Toast.show(s.videoSaving)
-        await saveVideo(post, video)
+        Toast.show(media.isGif ? s.gifSaving : s.videoSaving)
+        await save(media)
         Toast.show(s.videoSaved, {type: 'success'})
       } catch (e) {
         logger.warn('fork: failed to save video', {safeMessage: e})
-        Toast.show(s.videoSaveFailed, {type: 'error'})
+        Toast.show(media.isGif ? s.gifSaveFailed : s.videoSaveFailed, {
+          type: 'error',
+        })
       } finally {
-        saving.delete(video.cid)
+        saving.delete(key)
       }
     },
-    [getPermission, requestPermission, s],
+    [getVideo, requestVideo, getPhoto, requestPhoto, s],
   )
 }

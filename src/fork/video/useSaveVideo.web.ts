@@ -1,9 +1,6 @@
-import {type app} from '#/lexicons'
+import {type PostMedia} from './postVideo'
 
-/** The menu item isn't shown on web. */
+/** The buttons aren't shown on web. */
 export function useSaveVideo() {
-  return (
-    _post: app.bsky.feed.defs.PostView,
-    _video: app.bsky.embed.video.View,
-  ) => Promise.resolve()
+  return (_media: PostMedia) => Promise.resolve()
 }

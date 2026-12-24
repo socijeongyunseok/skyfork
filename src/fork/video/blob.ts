@@ -37,8 +37,13 @@ const EXTENSIONS: Record<string, string> = {
   'video/webm': 'webm',
   'video/quicktime': 'mov',
   'video/mpeg': 'mpeg',
+  'image/gif': 'gif',
+  'image/webp': 'webp',
 }
 
-export function videoExtension(mimeType: string | null | undefined) {
-  return EXTENSIONS[mimeType?.split(';')[0].trim() ?? ''] ?? 'mp4'
+export function mediaExtension(
+  mimeType: string | null | undefined,
+  fallback: 'mp4' | 'gif',
+) {
+  return EXTENSIONS[mimeType?.split(';')[0].trim() ?? ''] ?? fallback
 }

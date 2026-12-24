@@ -118,9 +118,13 @@ const en = {
   // Video
   videoSave: 'Save video',
   videoSaving: 'Saving video…',
-  videoSaved: 'Video saved to your gallery',
+  videoSaved: 'Saved to your gallery',
   videoSaveFailed: 'Couldn’t save this video',
-  videoPermission: 'Allow access to videos in system settings to save this.',
+  videoPermission:
+    'Allow access to photos and videos in system settings to save this.',
+  gifSave: 'Save GIF',
+  gifSaving: 'Saving GIF…',
+  gifSaveFailed: 'Couldn’t save this GIF',
   pipOpen: 'Play in small window',
 
   // Settings
@@ -299,7 +303,11 @@ const ko: ForkStrings = {
   videoSaving: '동영상을 저장하는 중…',
   videoSaved: '갤러리에 저장했습니다',
   videoSaveFailed: '동영상을 저장할 수 없습니다',
-  videoPermission: '저장하려면 시스템 설정에서 동영상 접근을 허용하세요.',
+  videoPermission:
+    '저장하려면 시스템 설정에서 사진 및 동영상 접근을 허용하세요.',
+  gifSave: 'GIF 저장',
+  gifSaving: 'GIF를 저장하는 중…',
+  gifSaveFailed: 'GIF를 저장할 수 없습니다',
   pipOpen: '작은 창으로 재생',
 
   // Settings

@@ -15,17 +15,20 @@ export function playInPip({
   video,
   post,
   positionSeconds,
+  title,
 }: {
   video: app.bsky.embed.video.View
   post?: app.bsky.feed.defs.PostView
   positionSeconds?: number
+  /** The author of the post, unless given. */
+  title?: string
 }) {
   try {
     openPip({
       url: video.playlist,
       positionSeconds,
       aspectRatio: video.aspectRatio,
-      title: post?.author.displayName || post?.author.handle || '',
+      title: title ?? (post?.author.displayName || post?.author.handle || ''),
     })
     if (post) recordVideoWatched(post)
   } catch (e) {

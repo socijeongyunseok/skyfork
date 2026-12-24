@@ -20,6 +20,7 @@ import {useReportDialogMetadataContext} from '#/components/moderation/ReportDial
 import {useVideoMuteState} from '#/components/Post/Embed/VideoEmbed/VideoVolumeContext'
 import {playInPip} from '#/fork/video/pip'
 import {ForkPipButton} from '#/fork/video/PipButton'
+import {ForkSaveButton} from '#/fork/video/SaveButton'
 import {type app} from '#/lexicons'
 import {GifPresentationControls} from '../GifPresentationControls'
 import {TimeIndicator} from './TimeIndicator'
@@ -209,6 +210,7 @@ export function VideoEmbedInnerNative({
           )}
         </>
       )}
+      <ForkSaveButton post={forkPost} embed={embed} /* fork */ />
       <MediaInsetBorder />
       <KeepAwake enabled={isPlaying} />
     </View>
