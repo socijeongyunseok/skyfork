@@ -21,6 +21,8 @@ const ADAPTIVE_FG = `${ASSET_DIR}/adaptive-foreground.png`
 const ADAPTIVE_MONO = `${ASSET_DIR}/adaptive-monochrome.png`
 const NOTIFICATION_ICON = `${ASSET_DIR}/notification.png`
 const SPLASH_LOGO = `${ASSET_DIR}/splash-logo.png`
+/** In dp. Android cuts off what's outside a 192dp circle. Same in Splash.tsx. */
+const SPLASH_LOGO_WIDTH = 160
 const BRAND_COLOR = '#A4083C'
 const BRAND_COLOR_DARK = '#890D37'
 
@@ -165,10 +167,12 @@ module.exports = function applyForkOverrides(config) {
               ...opts.android,
               backgroundColor: BRAND_COLOR,
               image: SPLASH_LOGO,
+              imageWidth: SPLASH_LOGO_WIDTH,
               dark: {
                 ...opts.android?.dark,
                 backgroundColor: BRAND_COLOR_DARK,
                 image: SPLASH_LOGO,
+                imageWidth: SPLASH_LOGO_WIDTH,
               },
             },
           },

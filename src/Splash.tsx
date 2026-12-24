@@ -74,7 +74,8 @@ export function Splash(props: React.PropsWithChildren<Props>) {
       opacity: introOpacity * outroOpacity,
       transform: [
         {translateY: -(insets.top / 2)},
-        {scale: 0.1 * outroScale * introScale},
+        // fork: 160 of the 1000 it's drawn at, as in fork/app-config.js
+        {scale: 0.16 * outroScale * introScale},
       ],
     }
   })
