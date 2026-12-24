@@ -10,10 +10,10 @@ upstream 파일 수정은 아래 표가 전부이며, 모두 `fork` 주석으로
 | `src/view/screens/Profile.tsx` | 탭 제목(`Posts` → 전체, 작성글·재게시 추가), 탭 인덱스, `initialPage`의 기본 탭, `scrollSectionToTop` 분기, 탭 렌더 블록 2개, `<PagerWithHeader>` 대신 `<GroupedPager sections={...}>` | `// fork` 표시된 줄을 같은 위치에 다시 넣는다. upstream이 탭을 새로 추가해도 작성글·재게시는 `postsIndex` 바로 뒤에 둔다 |
 | `src/view/com/pager/PagerWithHeader.tsx`, `PagerWithHeader.web.tsx`, `TabBar.tsx` | `forkMenus`(꺾쇠 표시)와 `forkScrollResetKey`(항목을 바꾸면 헤더를 다시 펼침) 속성 | 속성을 `PagerWithHeader` → `PagerTabBar` → `TabBar` → `TabBarItem`으로 다시 이어 준다 |
 | `src/alf/themes.ts` | 기본 팔레트 대신 `createForkThemes(getAccentColor())` | upstream이 팔레트 만드는 방식을 바꾸면 `src/fork/theme/palette.ts`도 함께 본다 |
-| `src/App.tsx`, `src/App.web.tsx` | `<Alf>`에 `themesOverride={forkThemes}` | 강조색을 바꾸는 즉시 적용하기 위한 한 줄 |
+| `src/App.tsx`, `src/App.web.tsx` | `<Alf>`에 `themesOverride={forkThemes}`. `App.tsx`는 `Splash`를 `#/fork/brand/Splash`에서 가져옴 | 두 줄을 다시 넣는다. `src/Splash.tsx`는 원본 그대로 두고 쓰지 않는다 |
 | `src/screens/Settings/AppearanceSettings.tsx` | `<ForkAppearanceItems />`와 구분선 | 글꼴 항목 위에 다시 넣는다 |
 | `src/view/com/auth/NativeSplashScreen.tsx` | 의뢰 일러스트 대신 `<LoginArt />`, `useLoginLook()` | 일러스트 import가 되살아나지 않게 한다(재배포 금지 파일) |
-| `src/view/icons/Logo.tsx`, `Logomark.tsx`, `Logotype.tsx`, `LogomarkWithType.tsx`, `src/Splash.tsx` | 나비와 "Bluesky" 글자를 `src/fork/brand/mark.tsx`의 자체 로고로 교체, 시작 화면 색 | viewBox와 path만 포크 것으로 바꾼다 |
+| `src/view/icons/Logo.tsx`, `Logomark.tsx`, `Logotype.tsx`, `LogomarkWithType.tsx` | 나비와 "Bluesky" 글자를 `src/fork/brand/mark.tsx`의 자체 로고로 교체 | viewBox와 path만 포크 것으로 바꾼다 |
 | `src/view/com/util/UserAvatar.tsx` | 기본 프로필 그림의 파랑을 강조색으로 | `fill` 세 곳 |
 | `src/screens/Settings/ContentAndMediaSettings.tsx` | import 2줄, `<ForkSettingsItem />`, `<DefaultProfileTabSetting />`와 구분선 | 목록 안 아무 위치에나 다시 넣어도 된다 |
 | `src/analytics/metrics/index.ts` | `EXPO_PUBLIC_FORK_ENABLE_METRICS`가 `1`이 아니면 `metrics.track`을 무효화 | 파일 끝에 같은 블록을 다시 붙인다 |
