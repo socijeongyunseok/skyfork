@@ -8,6 +8,7 @@ import {setForkRuntime} from '../runtime'
 import {listenGeminiFallback} from '../translate'
 import {type ForkDialog, listenForkDialogs} from './dialogs'
 import {EditFolderDialogInner, FolderPickerDialogInner} from './FolderDialogs'
+import {ProfileTabsDialogInner} from './ProfileTabsDialog'
 import {SettingsDialogInner} from './SettingsDialog'
 import {TranslationDialogInner} from './TranslationDialog'
 
@@ -44,6 +45,7 @@ export function ForkGlobals() {
       nativeOptions={{preventExpansion: dialog?.type === 'editFolder'}}>
       <Dialog.Handle />
       {dialog?.type === 'settings' && <SettingsDialogInner did={did} />}
+      {dialog?.type === 'profileTabs' && <ProfileTabsDialogInner />}
       {dialog?.type === 'folders' && (
         <FolderPickerDialogInner did={did} uri={dialog.uri} />
       )}

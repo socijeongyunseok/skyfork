@@ -4,10 +4,11 @@
  * Uses its own MMKV instance instead of `#/storage/schema` or the persisted
  * state schema, so upstream schema changes never conflict with the fork.
  */
-import {useCallback} from 'react'
+import {useCallback, useMemo} from 'react'
 
 import {Storage, useStorage} from '#/storage'
 import {type ForkDefaultTab} from './defaultProfileTab'
+import {normalizeLayout, type ProfileLayout} from './profile/groups'
 import {DEFAULT_ACCENT, parseHex} from './theme/palette'
 
 export const UNDO_SECONDS_OPTIONS = [0, 5, 10, 20, 30] as const
@@ -35,6 +36,8 @@ export const DEFAULT_LOGO: LogoId = 'emu'
 
 export type ForkPrefsSchema = {
   defaultProfileTab: ForkDefaultTab
+  /** Unset or null for the default. */
+  profileLayout: ProfileLayout | null
   undoSeconds: number
   historyDisabled: boolean
   geminiDisabled: boolean
@@ -86,6 +89,7 @@ export function normalizeModel(value: string | undefined): string {
 
 // Stable references: `useStorage` subscribes with the array as a dependency.
 const KEYS = {
+  profileLayout: ['profileLayout'] as ['profileLayout'],
   undoSeconds: ['undoSeconds'] as ['undoSeconds'],
   historyDisabled: ['historyDisabled'] as ['historyDisabled'],
   geminiDisabled: ['geminiDisabled'] as ['geminiDisabled'],
@@ -95,6 +99,18 @@ const KEYS = {
   logo: ['logo'] as ['logo'],
   loginBackground: ['loginBackground'] as ['loginBackground'],
   loginPhoto: ['loginPhoto'] as ['loginPhoto'],
+}
+
+/** Undefined stands for the default layout. */
+export function useProfileLayout() {
+  const [value, setValue] = useStorage(forkPrefs, KEYS.profileLayout)
+  const layout = useMemo(() => normalizeLayout(value), [value])
+  const set = useCallback(
+    (next: ProfileLayout | undefined) =>
+      setValue(normalizeLayout(next) ?? null),
+    [setValue],
+  )
+  return [layout, set] as const
 }
 
 export function useUndoSeconds() {

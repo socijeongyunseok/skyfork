@@ -1,4 +1,12 @@
-import {Fragment, type JSX, useMemo, useRef, useState} from 'react'
+import {
+  Fragment,
+  type JSX,
+  type RefObject,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 
 import {
   PagerWithHeader,
@@ -7,7 +15,20 @@ import {
 } from '#/view/com/pager/PagerWithHeader'
 import * as Menu from '#/components/Menu'
 import {IS_WEB} from '#/env'
-import {getActiveSection, groupSections, type SectionIndexes} from './groups'
+import {useForkStrings} from '../i18n'
+import {useProfileLayout} from '../prefs'
+import {openForkDialog} from '../ui/dialogs'
+import {
+  getActiveSection,
+  groupSections,
+  type ProfileLayout,
+  type SectionIndexes,
+} from './groups'
+
+type Props = Omit<PagerWithHeaderProps, 'children' | 'ref'> & {
+  children: (RenderSection | null)[]
+  sections: SectionIndexes
+}
 
 type RenderSection = (props: PagerWithHeaderChildParams) => JSX.Element
 
@@ -16,7 +37,23 @@ type RenderSection = (props: PagerWithHeaderChildParams) => JSX.Element
  * list of sections, and every index it accepts or reports is a position in
  * that list, so the screen doesn't need to know about the groups.
  */
-export function GroupedPager({
+export function GroupedPager(props: Props) {
+  const [layout] = useProfileLayout()
+  const lastSectionRef = useRef(props.initialPage ?? 0)
+  return (
+    // Keyed, since the native pager can't have its pages rearranged.
+    <GroupedPagerInner
+      key={JSON.stringify(layout)}
+      {...props}
+      layout={layout}
+      lastSectionRef={lastSectionRef}
+    />
+  )
+}
+
+function GroupedPagerInner({
+  layout,
+  lastSectionRef,
   items,
   children,
   sections,
@@ -24,17 +61,19 @@ export function GroupedPager({
   onPageSelected,
   onCurrentPageSelected,
   ...props
-}: Omit<PagerWithHeaderProps, 'children' | 'ref'> & {
-  children: (RenderSection | null)[]
-  sections: SectionIndexes
+}: Props & {
+  layout: ProfileLayout | undefined
+  /** The section the screen was last told about. */
+  lastSectionRef: RefObject<number>
 }) {
+  const s = useForkStrings()
   const menuControl = Menu.useMenuControl()
   const [menuGroupId, setMenuGroupId] = useState<string>()
 
   const sectionsKey = JSON.stringify(sections)
   const groups = useMemo(
-    () => groupSections(JSON.parse(sectionsKey) as SectionIndexes),
-    [sectionsKey],
+    () => groupSections(JSON.parse(sectionsKey) as SectionIndexes, layout),
+    [sectionsKey, layout],
   )
   const [picked, setPicked] = useState<Record<string, number>>(() => {
     const group = groups.find(g => g.sections.includes(initialPage))
@@ -48,7 +87,22 @@ export function GroupedPager({
   )
   /** Bumped on every menu pick; the new list starts from the top. */
   const [resetKey, setResetKey] = useState(0)
-  const lastSectionRef = useRef(initialPage)
+
+  // The screen assumes `initialPage`, which may be hidden, and after the layout
+  // changed this starts over while the screen was on some other section.
+  const startSection =
+    !IS_WEB && groups[initialGroup]
+      ? getActiveSection(groups[initialGroup], picked)
+      : initialPage
+  const report = (section: number) => {
+    if (lastSectionRef.current === section) return
+    lastSectionRef.current = section
+    onPageSelected?.(section)
+  }
+  useEffect(() => {
+    report(startSection)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const renderers = children.filter(child => child !== null)
 
@@ -75,12 +129,6 @@ export function GroupedPager({
         {renderers}
       </PagerWithHeader>
     )
-  }
-
-  const report = (section: number) => {
-    if (lastSectionRef.current === section) return
-    lastSectionRef.current = section
-    onPageSelected?.(section)
   }
 
   const menuGroup = groups.find(g => g.id === menuGroupId)
@@ -141,6 +189,13 @@ export function GroupedPager({
               </Menu.Item>
             ))}
           </Menu.Group>
+          <Menu.Divider />
+          <Menu.Item
+            label={s.tabsEdit}
+            testID="forkProfileTabsEdit"
+            onPress={() => openForkDialog({type: 'profileTabs'})}>
+            <Menu.ItemText>{s.tabsEdit}</Menu.ItemText>
+          </Menu.Item>
         </Menu.Outer>
       </Menu.Root>
     </>

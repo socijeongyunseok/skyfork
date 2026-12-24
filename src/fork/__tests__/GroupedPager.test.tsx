@@ -1,7 +1,9 @@
 import {Pressable, Text, View} from 'react-native'
 import {act, fireEvent, render, screen} from '@testing-library/react-native'
 
+import {forkPrefs} from '../prefs'
 import {GroupedPager} from '../profile/GroupedPager'
+import {DEFAULT_LAYOUT, toggleSection} from '../profile/groups'
 
 type PagerProps = {
   items: string[]
@@ -40,6 +42,9 @@ jest.mock('#/view/com/pager/PagerWithHeader', () => ({
     return MockPager
   },
 }))
+jest.mock('../i18n', () => ({
+  useForkStrings: () => ({tabsEdit: 'Arrange tabs'}),
+}))
 jest.mock('#/components/Menu', () => ({
   useMenuControl: () => ({open: mockOpenMenu}),
   get Root() {
@@ -54,6 +59,7 @@ jest.mock('#/components/Menu', () => ({
   get Item() {
     return MockItem
   },
+  Divider: () => null,
   ItemText: () => null,
   ItemRadio: () => null,
 }))
@@ -83,7 +89,10 @@ function renderPager(initialPage = 0) {
   )
 }
 
-beforeEach(() => jest.clearAllMocks())
+beforeEach(() => {
+  jest.clearAllMocks()
+  forkPrefs.remove(['profileLayout'])
+})
 
 describe('GroupedPager', () => {
   it('shows one tab per group, with a menu where there is a choice', () => {
@@ -131,5 +140,27 @@ describe('GroupedPager', () => {
     act(() => mockPager.onCurrentPageSelected(2))
     expect(onCurrentPageSelected).toHaveBeenCalledWith(4)
     expect(mockOpenMenu).not.toHaveBeenCalled()
+  })
+
+  it('tells the screen when the requested section is hidden', () => {
+    forkPrefs.set(['profileLayout'], toggleSection(DEFAULT_LAYOUT, 'posts'))
+    renderPager(0)
+    expect(mockPager.items[0]).toBe('own')
+    expect(onPageSelected).toHaveBeenCalledWith(1)
+  })
+
+  it('follows a layout changed while the profile is open', () => {
+    renderPager()
+    act(() => mockPager.onPageSelected(2))
+    expect(onPageSelected).toHaveBeenLastCalledWith(4)
+    act(() =>
+      forkPrefs.set(['profileLayout'], {
+        ...DEFAULT_LAYOUT,
+        groups: DEFAULT_LAYOUT.groups.flat().map(id => [id]),
+      }),
+    )
+    expect(mockPager.items).toEqual(['all', 'own', 'media', 'videos', 'lists'])
+    expect(mockPager.forkMenus).not.toContain(true)
+    expect(onPageSelected).toHaveBeenLastCalledWith(0)
   })
 })

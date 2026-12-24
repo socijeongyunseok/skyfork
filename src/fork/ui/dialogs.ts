@@ -4,6 +4,7 @@
  */
 export type ForkDialog =
   | {type: 'settings'}
+  | {type: 'profileTabs'}
   | {type: 'folders'; uri: string}
   | {type: 'editFolder'; folderId: string}
   | {

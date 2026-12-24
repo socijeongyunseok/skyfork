@@ -170,6 +170,19 @@ const en = {
 
   // Profile tabs
   tabHasMenu: 'Press again to see more',
+  tabsEdit: 'Arrange tabs',
+  tabsTitle: 'Profile tabs',
+  tabsDescription:
+    'Each box is one tab. Use the arrows to move a section into another box or out on its own.',
+  tabsUp: (name: string) => `Move ${name} up`,
+  tabsDown: (name: string) => `Move ${name} down`,
+  tabsHide: (name: string) => `Hide ${name}`,
+  tabsShow: (name: string) => `Show ${name}`,
+  tabsReset: 'Reset',
+  sectionLikes: 'Likes',
+  sectionFeeds: 'Feeds',
+  sectionStarterPacks: 'Starter packs',
+  sectionLists: 'Lists',
 }
 
 type ForkStrings = typeof en
@@ -334,6 +347,19 @@ const ko: ForkStrings = {
 
   // Profile tabs
   tabHasMenu: '한 번 더 누르면 다른 항목을 고를 수 있습니다',
+  tabsEdit: '탭 편집',
+  tabsTitle: '프로필 탭',
+  tabsDescription:
+    '상자 하나가 탭 하나입니다. 화살표를 누르면 다른 상자로 들어가거나 따로 나옵니다.',
+  tabsUp: (name: string) => `${name} 위로`,
+  tabsDown: (name: string) => `${name} 아래로`,
+  tabsHide: (name: string) => `${name} 숨기기`,
+  tabsShow: (name: string) => `${name} 보이기`,
+  tabsReset: '처음으로',
+  sectionLikes: '좋아요',
+  sectionFeeds: '피드',
+  sectionStarterPacks: '스타터 팩',
+  sectionLists: '리스트',
 }
 
 export function getForkStrings(locale: string | undefined): ForkStrings {
