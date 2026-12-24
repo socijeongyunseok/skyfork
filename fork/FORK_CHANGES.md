@@ -1,6 +1,6 @@
 # 포크 변경 지점 (upstream 충돌 대응용)
 
-포크 코드는 `src/fork/`, `modules/fork-pip/`, `fork/`, `.github/workflows/fork-*.yml`에만 새로 추가되어 있다.
+포크 코드는 `src/fork/`, `modules/fork-pip/`, `modules/fork-splash/`, `fork/`, `.github/workflows/fork-*.yml`에만 새로 추가되어 있다.
 upstream 파일 수정은 아래 표가 전부이며, 모두 `fork` 주석으로 표시되어 있다(import 줄 제외).
 충돌이 나면 upstream 쪽을 먼저 받아들인 뒤 아래 지점을 다시 끼워 넣으면 된다.
 

@@ -20,8 +20,9 @@ import * as SplashScreen from 'expo-splash-screen'
 
 import {Logotype} from '#/view/icons/Logotype'
 import {atoms as a, useBreakpoints} from '#/alf'
-import {DEFAULT_LOGO, type LogoId, useLogo, useStartAnimation} from '../prefs'
+import {type LogoId, useLogo, useStartAnimation} from '../prefs'
 import {FORK_MARK_VIEWBOX, ForkMark} from './mark'
+import {getSystemSplashLogo, setSystemSplashLogo} from './systemSplash'
 
 /** In dp, about as wide as Bluesky's butterfly. Same in fork/app-config.js. */
 const LOGO_SIZE = 120
@@ -61,6 +62,8 @@ export function Splash({
   // Changing these in settings takes effect the next time the app starts.
   const [logo] = useState(pickedLogo)
   const [isAnimated] = useState(isAnimationOn)
+  // If not, it fades in over the system's.
+  const [isSameLogo] = useState(() => logo === getSystemSplashLogo())
   const intro = useSharedValue(0)
   const shrink = useSharedValue(0)
   const zoom = useSharedValue(0)
@@ -77,7 +80,6 @@ export function Splash({
   // The system centers its logo on the whole screen.
   const isFullHeight = Math.abs(Dimensions.get('screen').height - height) < 2
   const offsetY = isFullHeight ? 0 : -insets.top / 2
-  const isSameLogo = logo === DEFAULT_LOGO
   const [focusX, focusY] = FOCUS[logo]
 
   const logoStyle = useAnimatedStyle(() => {
@@ -127,6 +129,10 @@ export function Splash({
       },
     ],
   }))
+
+  useEffect(() => {
+    if (isReady) setSystemSplashLogo(pickedLogo)
+  }, [isReady, pickedLogo])
 
   const onFinish = useCallback(() => setIsDone(true), [])
 

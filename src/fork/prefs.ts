@@ -47,6 +47,8 @@ export type ForkPrefsSchema = {
   accentColor: string
   logo: LogoId
   startAnimationDisabled: boolean
+  /** What Android was last told to show, see brand/systemSplash.ts. */
+  systemSplashLogo: LogoId
   loginBackground: LoginBackground
   /** File name inside the app's documents folder. */
   loginPhoto: string
