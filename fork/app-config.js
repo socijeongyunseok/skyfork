@@ -28,7 +28,14 @@ const BRAND_COLOR_DARK = '#890D37'
  * Launcher icons the user can switch to, besides the default emu. Phones refer
  * to these by name, so never rename or remove one (src/fork/brand/launcherIcon.ts).
  */
-const EXTRA_ICONS = ['emu_stare', 'emu_side', 'dragonfly', 'heron', 'fork']
+const EXTRA_ICONS = [
+  'emu_stare',
+  'emu_side',
+  'dragonfly',
+  'heron',
+  'heron_fish',
+  'fork',
+]
 
 /**
  * The dynamic icon plugin only writes flat images, which Android shrinks onto

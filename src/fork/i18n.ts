@@ -155,9 +155,10 @@ const en = {
   logoNames: {
     emu: 'Screaming emu',
     emu_stare: 'Staring emu',
-    emu_side: 'Emu, side view',
+    emu_side: 'Strutting emu',
     dragonfly: 'Dragonfly',
     heron: 'Heron',
+    heron_fish: 'Fishing heron',
     fork: 'Fork',
   },
   launcherIcon: 'Use it for the home screen icon too',
@@ -318,9 +319,10 @@ const ko: ForkStrings = {
   logoNames: {
     emu: '끼에에엑',
     emu_stare: '멍한 에뮤',
-    emu_side: '옆 에뮤',
+    emu_side: '걷는 에뮤',
     dragonfly: '잠자리',
     heron: '왜가리',
+    heron_fish: '사냥 왜가리',
     fork: '포크',
   },
   launcherIcon: '홈 화면 아이콘도 이걸로',

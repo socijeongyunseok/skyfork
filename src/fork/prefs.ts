@@ -25,6 +25,7 @@ export const LOGOS = [
   'emu_side',
   'dragonfly',
   'heron',
+  'heron_fish',
   'fork',
 ] as const
 export type LogoId = (typeof LOGOS)[number]
