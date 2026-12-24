@@ -1,4 +1,4 @@
-// node --test fork/firefox-extension/test
+// node --test fork/firefox-extension/test/*.test.mjs
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import {createRequire} from 'node:module'

@@ -15,6 +15,7 @@ import * as SplashScreen from 'expo-splash-screen'
 import {Logotype} from '#/view/icons/Logotype'
 import {atoms as a, useBreakpoints} from '#/alf'
 import {FORK_MARK_VIEWBOX, ForkMark} from '#/fork/brand/mark'
+import {DEFAULT_LOGO} from '#/fork/prefs'
 
 export const Logo = forwardRef(function LogoImpl(props: SvgProps, ref) {
   const width = 1000
@@ -26,7 +27,10 @@ export const Logo = forwardRef(function LogoImpl(props: SvgProps, ref) {
       ref={ref}
       viewBox={FORK_MARK_VIEWBOX}
       style={[{width, height}, props.style]}>
-      <ForkMark color={props.fill || '#fff'} /* fork */ />
+      <ForkMark
+        color={props.fill || '#fff'}
+        logo={DEFAULT_LOGO} // fork: same as the native splash
+      />
     </Svg>
   )
 })

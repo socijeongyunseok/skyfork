@@ -37,6 +37,7 @@
 설정 → 화면에서 바꾸는 것:
 
 - **강조색**: 버건디(기본), 파랑 등 여덟 가지나 직접 입력한 색. 바로 적용되고, 어두운 화면에서는 읽기 쉽게 밝기를 맞춘다. 빨간 계열을 고르면 "삭제" 버튼은 주황으로 바뀐다. 앱 아이콘과 시작 화면은 버건디로 고정이다.
+- **로고**: 끼에에엑(기본), 멍한 에뮤, 옆 에뮤, 잠자리, 왜가리, 포크. 앱 안의 로고는 바로 바뀌고, "홈 화면 아이콘도 이걸로"를 누르면 홈 화면 아이콘까지 바뀐다(앱이 한 번 닫힌다). 시작 화면과 알림 아이콘은 항상 기본 로고다. 그림은 `src/fork/brand/marks.json`에 있고, 고친 뒤 `python3 fork/scripts/make-icons.py`를 돌리면 아이콘이 다시 만들어진다. 한번 배포한 아이콘 이름은 바꾸거나 지우지 않는다(그 아이콘을 쓰던 폰의 홈 화면에서 앱이 사라진다).
 - **로그인 화면 배경**: 강조색 언덕(기본), 파란 하늘, 내 사진. 하늘 그림은 `fork/scripts/make-login-sky.py`로 그린 것이라 사진 저작권이 없다.
 
 프로필 탭은 **전체·작성글·재게시·답글 / 미디어·동영상 / 좋아요 / 피드·스타터 팩·리스트**로 묶여 있다. 꺾쇠가 있는 탭을 한 번 더 누르면 묶음 안에서 고를 수 있다.
@@ -118,7 +119,7 @@ WSL 메모리가 부족하면 `%UserProfile%\.wslconfig`에 `memory=16GB`, `swap
 1. APK를 휴대폰으로 옮긴다(Actions 아티팩트 zip을 풀거나, USB로 `adb install fork/out/apk/*.apk`).
 2. 파일을 열면 "출처를 알 수 없는 앱 설치" 허용을 묻는다. 그 앱(내 파일, Chrome 등)에만 허용한다.
 3. 설치 중 Google Play 프로텍트 경고가 나오면 "세부정보 → 무시하고 설치"를 고른다. 개인 키로 서명한 앱이라 나오는 경고다.
-4. 앱 이름 **Skyfork**, 초록색 아이콘으로 공식 Bluesky 앱과 따로 설치된다. 로그인은 따로 해야 한다.
+4. 앱 이름 **Skyfork**, 버건디색 에뮤 아이콘으로 공식 Bluesky 앱과 따로 설치된다. 로그인은 따로 해야 한다.
 
 `https://bsky.app` 링크를 이 앱으로 열고 싶으면 설정 → 애플리케이션 → Skyfork → 기본으로 열기 → 지원되는 링크 열기를 켠다. 공식 앱과 둘 다 켜면 선택 창이 뜬다.
 
@@ -163,8 +164,8 @@ Firefox 확장은 bsky.app의 내부 구조(`data-testid="profilePager"`, getAut
 | 항목 | 처리 |
 |---|---|
 | §1 커미션 일러스트(`assets/illustrations/`) | 앱에서 쓰지 않음. 로그인 화면은 `src/fork/theme/LoginArt.tsx`가 그린다. 빌드할 때 파일도 `fork/assets/illustrations/`의 자체 이미지로 바꿔 둔다 |
-| §3 Bluesky 상표: 앱 아이콘, 스플래시, 알림 아이콘, 동적 아이콘 | `fork/assets/`의 자체 아이콘(포크 모양, 직접 그린 SVG)으로 교체. 앱 이름 Skyfork |
-| §3 앱 안의 로고 벡터(`src/view/icons/Logo*.tsx`), 시작 화면 | `src/fork/brand/mark.tsx`의 포크 표시와 "Skyfork" 글자로 교체. 웹 로딩 화면의 나비(`src/Splash.web.tsx`)는 그대로지만 APK에는 쓰이지 않음 |
+| §3 Bluesky 상표: 앱 아이콘, 스플래시, 알림 아이콘, 동적 아이콘 | `fork/assets/`의 자체 아이콘(에뮤 등, 직접 그린 SVG)으로 교체. 앱 이름 Skyfork |
+| §3 앱 안의 로고 벡터(`src/view/icons/Logo*.tsx`), 시작 화면 | `src/fork/brand/mark.tsx`의 자체 로고와 "Skyfork" 글자로 교체. 웹 로딩 화면의 나비(`src/Splash.web.tsx`)는 그대로지만 APK에는 쓰이지 않음 |
 | §2 UI 아이콘(Central icon system) | **교체하지 않음**. 공식 UX 유지 요구와 충돌하고 교체 범위가 앱 전체다 |
 | §4 kawaii 이미지, §7 `assets/images/` | **교체하지 않음** |
 | §6 Inter 글꼴 등 | 그대로 포함, 고지 파일 유지 |

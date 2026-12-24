@@ -12,7 +12,7 @@ EXT="$ROOT/fork/firefox-extension"
 OUT="$ROOT/fork/out/extension"
 WEBEXT="npx --yes web-ext@8"
 
-node --test "$EXT/test/"
+node --test "$EXT"/test/*.test.mjs
 $WEBEXT lint --source-dir "$EXT" --ignore-files test
 $WEBEXT build --source-dir "$EXT" --ignore-files test --artifacts-dir "$OUT" --overwrite-dest
 

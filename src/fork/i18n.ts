@@ -151,6 +151,21 @@ const en = {
   },
   loginPhotoFailed: 'Couldn’t use this photo',
 
+  logoTitle: 'Logo',
+  logoNames: {
+    emu: 'Screaming emu',
+    emu_stare: 'Staring emu',
+    emu_side: 'Emu, side view',
+    dragonfly: 'Dragonfly',
+    heron: 'Heron',
+    fork: 'Fork',
+  },
+  launcherIcon: 'Use it for the home screen icon too',
+  launcherIconDone: 'The home screen icon uses this logo',
+  launcherIconNote:
+    'The app closes to change the icon. Open it again from the home screen.',
+  launcherIconFailed: 'Couldn’t change the icon',
+
   // Profile tabs
   tabHasMenu: 'Press again to see more',
 }
@@ -298,6 +313,20 @@ const ko: ForkStrings = {
     photo: '사진 고르기',
   },
   loginPhotoFailed: '이 사진을 쓸 수 없습니다',
+
+  logoTitle: '로고',
+  logoNames: {
+    emu: '끼에에엑',
+    emu_stare: '멍한 에뮤',
+    emu_side: '옆 에뮤',
+    dragonfly: '잠자리',
+    heron: '왜가리',
+    fork: '포크',
+  },
+  launcherIcon: '홈 화면 아이콘도 이걸로',
+  launcherIconDone: '홈 화면 아이콘도 이 로고입니다',
+  launcherIconNote: '아이콘을 바꾸려면 앱이 닫힙니다. 홈 화면에서 다시 여세요.',
+  launcherIconFailed: '아이콘을 바꿀 수 없습니다',
 
   // Profile tabs
   tabHasMenu: '한 번 더 누르면 다른 항목을 고를 수 있습니다',

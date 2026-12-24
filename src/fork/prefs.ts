@@ -19,6 +19,18 @@ export const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite'
 export const LOGIN_BACKGROUNDS = ['hills', 'sky', 'photo'] as const
 export type LoginBackground = (typeof LOGIN_BACKGROUNDS)[number]
 
+export const LOGOS = [
+  'emu',
+  'emu_stare',
+  'emu_side',
+  'dragonfly',
+  'heron',
+  'fork',
+] as const
+export type LogoId = (typeof LOGOS)[number]
+/** Also the launcher icon the app is built with (fork/app-config.js). */
+export const DEFAULT_LOGO: LogoId = 'emu'
+
 export type ForkPrefsSchema = {
   defaultProfileTab: ForkDefaultTab
   undoSeconds: number
@@ -28,6 +40,7 @@ export type ForkPrefsSchema = {
   geminiApiKey: string
   geminiModel: string
   accentColor: string
+  logo: LogoId
   loginBackground: LoginBackground
   /** File name inside the app's documents folder. */
   loginPhoto: string
@@ -77,6 +90,7 @@ const KEYS = {
   geminiApiKey: ['geminiApiKey'] as ['geminiApiKey'],
   geminiModel: ['geminiModel'] as ['geminiModel'],
   accentColor: ['accentColor'] as ['accentColor'],
+  logo: ['logo'] as ['logo'],
   loginBackground: ['loginBackground'] as ['loginBackground'],
   loginPhoto: ['loginPhoto'] as ['loginPhoto'],
 }
@@ -110,6 +124,12 @@ export function useGeminiPrefs() {
 export function useAccentColor() {
   const [value, setValue] = useStorage(forkPrefs, KEYS.accentColor)
   return [parseHex(value) ?? DEFAULT_ACCENT, setValue] as const
+}
+
+export function useLogo() {
+  const [value, setValue] = useStorage(forkPrefs, KEYS.logo)
+  const logo = value && LOGOS.includes(value) ? value : DEFAULT_LOGO
+  return [logo, setValue] as const
 }
 
 export function useLoginBackground() {

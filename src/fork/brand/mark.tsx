@@ -1,22 +1,50 @@
 /*
- * The fork's own mark and name, in place of Bluesky's butterfly and wordmark,
+ * The fork's own logos and name, in place of Bluesky's butterfly and wordmark,
  * which are trademarks and not covered by the source license (ASSETS.md §3).
+ *
+ * The shapes live in marks.json, which fork/scripts/make-icons.py also reads to
+ * render the launcher icons.
  */
 import {G, Path, type PathProps} from 'react-native-svg'
 
-/** Square, so callers only need one size. */
-export const FORK_MARK_VIEWBOX = '42 56 156 156'
+import {type LogoId, useLogo} from '../prefs'
+import marks from './marks.json'
 
-export function ForkMark({color}: {color: PathProps['stroke']}) {
+type Shape = {d: string; stroke?: number}
+
+/** Square, so callers only need one size. */
+export const FORK_MARK_VIEWBOX = '0 0 100 100'
+
+/** The logo picked in settings, or a particular one. */
+export function ForkMark({
+  color,
+  logo: fixedLogo,
+}: {
+  color: PathProps['fill']
+  logo?: LogoId
+}) {
+  const [pickedLogo] = useLogo()
+  const mark: {transform?: string; paths: Shape[]} =
+    marks[fixedLogo ?? pickedLogo]
   return (
-    <Path
-      d="M90 70v48c0 20 12 33 30 33s30-13 30-33V70M120 70v128"
-      stroke={color}
-      strokeWidth={14}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      fill="none"
-    />
+    <G transform={mark.transform}>
+      {mark.paths.map(({d, stroke}) =>
+        stroke ? (
+          <Path
+            key={d}
+            d={d}
+            stroke={color}
+            strokeWidth={stroke}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            fill="none"
+          />
+        ) : (
+          // Even-odd leaves the eyes open.
+          <Path key={d} d={d} fill={color} fillRule="evenodd" />
+        ),
+      )}
+    </G>
   )
 }
 
@@ -31,7 +59,7 @@ export const FORK_LOCKUP_VIEWBOX = '0 0 136 31'
 export function ForkLockup({color}: {color: PathProps['fill']}) {
   return (
     <>
-      <G transform="translate(-6 -10) scale(0.2)">
+      <G transform="scale(0.31)">
         <ForkMark color={color} />
       </G>
       <G transform="translate(33 2) scale(1.7)">

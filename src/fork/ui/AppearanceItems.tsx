@@ -1,23 +1,30 @@
 import {useState} from 'react'
 import {Pressable, View} from 'react-native'
+import Svg from 'react-native-svg'
 
 import {logger} from '#/logger'
 import * as SettingsList from '#/screens/Settings/components/SettingsList'
 import {atoms as a, useTheme} from '#/alf'
+import {Button, ButtonText} from '#/components/Button'
 import * as TextField from '#/components/forms/TextField'
 import * as Toggle from '#/components/forms/Toggle'
 import {Check_Stroke2_Corner0_Rounded as CheckIcon} from '#/components/icons/Check'
 import {ColorPalette_Stroke2_Corner0_Rounded as PaletteIcon} from '#/components/icons/ColorPalette'
 import {Image_Stroke2_Corner2_Rounded as ImageIcon} from '#/components/icons/Image'
+import {Star_Stroke2_Corner0_Rounded as StarIcon} from '#/components/icons/Star'
 import * as Toast from '#/components/Toast'
 import {Text} from '#/components/Typography'
 import {IS_NATIVE} from '#/env'
+import {getLauncherLogo, setLauncherLogo} from '../brand/launcherIcon'
+import {FORK_MARK_VIEWBOX, ForkMark} from '../brand/mark'
 import {useForkStrings} from '../i18n'
 import {
   LOGIN_BACKGROUNDS,
   type LoginBackground,
+  LOGOS,
   useAccentColor,
   useLoginBackground,
+  useLogo,
 } from '../prefs'
 import {LoginArt} from '../theme/LoginArt'
 import {pickLoginPhoto} from '../theme/loginPhoto'
@@ -27,9 +34,100 @@ import {ACCENT_PRESETS, parseHex} from '../theme/palette'
 export function ForkAppearanceItems() {
   return (
     <>
+      <LogoPicker />
       <AccentColor />
       <LoginBackgroundPicker />
     </>
+  )
+}
+
+function LogoPicker() {
+  const t = useTheme()
+  const s = useForkStrings()
+  const [logo, setLogo] = useLogo()
+  const [current, setCurrent] = useState(getLauncherLogo)
+
+  return (
+    <SettingsList.Group>
+      <SettingsList.ItemIcon icon={StarIcon} />
+      <SettingsList.ItemText>{s.logoTitle}</SettingsList.ItemText>
+      <View style={[a.w_full, a.gap_md]}>
+        <View style={[a.flex_row, a.flex_wrap, a.gap_sm]} role="radiogroup">
+          {LOGOS.map(id => {
+            const isSelected = id === logo
+            return (
+              <Pressable
+                key={id}
+                testID={`forkLogo-${id}`}
+                accessibilityRole="radio"
+                accessibilityState={{checked: isSelected}}
+                accessibilityLabel={s.logoNames[id]}
+                accessibilityHint=""
+                onPress={() => setLogo(id)}
+                style={[a.align_center, a.gap_xs]}>
+                <View
+                  style={[
+                    a.rounded_md,
+                    a.align_center,
+                    a.justify_center,
+                    a.border,
+                    {width: 68, height: 68, borderWidth: 2},
+                    isSelected
+                      ? {
+                          backgroundColor: t.palette.primary_500,
+                          borderColor: t.palette.primary_500,
+                        }
+                      : [t.atoms.bg, t.atoms.border_contrast_low],
+                  ]}>
+                  <Svg width={44} height={44} viewBox={FORK_MARK_VIEWBOX}>
+                    <ForkMark
+                      logo={id}
+                      color={
+                        isSelected
+                          ? t.palette.white
+                          : t.atoms.text_contrast_high.color
+                      }
+                    />
+                  </Svg>
+                </View>
+                <Text
+                  style={[
+                    a.text_xs,
+                    isSelected
+                      ? a.font_semi_bold
+                      : t.atoms.text_contrast_medium,
+                  ]}>
+                  {s.logoNames[id]}
+                </Text>
+              </Pressable>
+            )
+          })}
+        </View>
+        {current !== undefined && (
+          <View style={[a.gap_xs]}>
+            <Button
+              label={s.launcherIcon}
+              testID="forkLauncherIconBtn"
+              size="small"
+              color="secondary"
+              disabled={current === logo}
+              onPress={() => {
+                if (setLauncherLogo(logo)) setCurrent(logo)
+                else Toast.show(s.launcherIconFailed, {type: 'error'})
+              }}>
+              <ButtonText>
+                {current === logo ? s.launcherIconDone : s.launcherIcon}
+              </ButtonText>
+            </Button>
+            {current !== logo && (
+              <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
+                {s.launcherIconNote}
+              </Text>
+            )}
+          </View>
+        )}
+      </View>
+    </SettingsList.Group>
   )
 }
 
