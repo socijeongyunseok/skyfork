@@ -19,6 +19,7 @@ describe('logos', () => {
     for (const id of declared) {
       expect(existsSync(`fork/assets/icons/${id}.png`)).toBe(true)
       expect(existsSync(`fork/assets/icons/${id}-foreground.png`)).toBe(true)
+      expect(existsSync(`fork/assets/icons/${id}-splash.png`)).toBe(true)
     }
   })
 })

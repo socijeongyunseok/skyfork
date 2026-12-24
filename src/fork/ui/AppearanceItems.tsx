@@ -11,6 +11,7 @@ import * as Toggle from '#/components/forms/Toggle'
 import {Check_Stroke2_Corner0_Rounded as CheckIcon} from '#/components/icons/Check'
 import {ColorPalette_Stroke2_Corner0_Rounded as PaletteIcon} from '#/components/icons/ColorPalette'
 import {Image_Stroke2_Corner2_Rounded as ImageIcon} from '#/components/icons/Image'
+import {Play_Stroke2_Corner2_Rounded as PlayIcon} from '#/components/icons/Play'
 import {Star_Stroke2_Corner0_Rounded as StarIcon} from '#/components/icons/Star'
 import * as Toast from '#/components/Toast'
 import {Text} from '#/components/Typography'
@@ -25,6 +26,7 @@ import {
   useAccentColor,
   useLoginBackground,
   useLogo,
+  useStartAnimation,
 } from '../prefs'
 import {LoginArt} from '../theme/LoginArt'
 import {pickLoginPhoto} from '../theme/loginPhoto'
@@ -35,9 +37,29 @@ export function ForkAppearanceItems() {
   return (
     <>
       <LogoPicker />
+      {IS_NATIVE && <StartAnimationToggle />}
       <AccentColor />
       <LoginBackgroundPicker />
     </>
+  )
+}
+
+function StartAnimationToggle() {
+  const s = useForkStrings()
+  const [enabled, setEnabled] = useStartAnimation()
+  return (
+    <Toggle.Item
+      type="checkbox"
+      name="fork_start_animation"
+      label={s.startAnimation}
+      value={enabled}
+      onChange={setEnabled}>
+      <SettingsList.Item>
+        <SettingsList.ItemIcon icon={PlayIcon} />
+        <SettingsList.ItemText>{s.startAnimation}</SettingsList.ItemText>
+        <Toggle.Platform />
+      </SettingsList.Item>
+    </Toggle.Item>
   )
 }
 

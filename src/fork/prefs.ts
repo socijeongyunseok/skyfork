@@ -46,6 +46,9 @@ export type ForkPrefsSchema = {
   geminiModel: string
   accentColor: string
   logo: LogoId
+  startAnimationDisabled: boolean
+  /** What Android was last told to show, see brand/systemSplash.ts. */
+  systemSplashLogo: LogoId
   loginBackground: LoginBackground
   /** File name inside the app's documents folder. */
   loginPhoto: string
@@ -97,6 +100,9 @@ const KEYS = {
   geminiModel: ['geminiModel'] as ['geminiModel'],
   accentColor: ['accentColor'] as ['accentColor'],
   logo: ['logo'] as ['logo'],
+  startAnimationDisabled: ['startAnimationDisabled'] as [
+    'startAnimationDisabled',
+  ],
   loginBackground: ['loginBackground'] as ['loginBackground'],
   loginPhoto: ['loginPhoto'] as ['loginPhoto'],
 }
@@ -148,6 +154,19 @@ export function useLogo() {
   const [value, setValue] = useStorage(forkPrefs, KEYS.logo)
   const logo = value && LOGOS.includes(value) ? value : DEFAULT_LOGO
   return [logo, setValue] as const
+}
+
+/** The logo rushing at you when the app starts. On by default. */
+export function useStartAnimation() {
+  const [disabled, setDisabled] = useStorage(
+    forkPrefs,
+    KEYS.startAnimationDisabled,
+  )
+  const setEnabled = useCallback(
+    (enabled: boolean) => setDisabled(!enabled),
+    [setDisabled],
+  )
+  return [!disabled, setEnabled] as const
 }
 
 export function useLoginBackground() {

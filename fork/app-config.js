@@ -21,12 +21,15 @@ const ADAPTIVE_FG = `${ASSET_DIR}/adaptive-foreground.png`
 const ADAPTIVE_MONO = `${ASSET_DIR}/adaptive-monochrome.png`
 const NOTIFICATION_ICON = `${ASSET_DIR}/notification.png`
 const SPLASH_LOGO = `${ASSET_DIR}/splash-logo.png`
+/** In dp. Android cuts off what's outside a 192dp circle. Same in src/fork/brand/Splash.tsx. */
+const SPLASH_LOGO_WIDTH = 120
 const BRAND_COLOR = '#A4083C'
 const BRAND_COLOR_DARK = '#890D37'
 
 /**
- * Launcher icons the user can switch to, besides the default emu. Phones refer
- * to these by name, so never rename or remove one (src/fork/brand/launcherIcon.ts).
+ * Launcher icons and start screens the user can switch to, besides the default
+ * emu. Phones refer to these by name, so never rename or remove one
+ * (src/fork/brand/launcherIcon.ts, systemSplash.ts).
  */
 const EXTRA_ICONS = [
   'emu_stare',
@@ -41,10 +44,12 @@ const EXTRA_ICONS = [
 /**
  * The dynamic icon plugin only writes flat images, which Android shrinks onto
  * a white plate. Same-named adaptive icons take precedence from Android 8 on.
+ * Also adds a start screen style per logo, based on the one from
+ * expo-splash-screen.
  *
  * @param {any} config
  */
-function withAdaptiveExtraIcons(config) {
+function withExtraLogos(config) {
   return withDangerousMod(config, [
     'android',
     async cfg => {
@@ -64,7 +69,23 @@ function withAdaptiveExtraIcons(config) {
 </resources>
 `,
       )
+      await fs.promises.writeFile(
+        path.join(values, 'fork_splash_themes.xml'),
+        `<?xml version="1.0" encoding="utf-8"?>
+<resources>
+${EXTRA_ICONS.map(
+  icon => `  <style name="ForkSplash_${icon}" parent="Theme.App.SplashScreen">
+    <item name="windowSplashScreenAnimatedIcon">@drawable/fork_${icon}_splash</item>
+  </style>`,
+).join('\n')}
+</resources>
+`,
+      )
       for (const icon of EXTRA_ICONS) {
+        await fs.promises.copyFile(
+          path.join(projectRoot, ASSET_DIR, 'icons', `${icon}-splash.png`),
+          path.join(drawables, `fork_${icon}_splash.png`),
+        )
         await fs.promises.copyFile(
           path.join(projectRoot, ASSET_DIR, 'icons', `${icon}-foreground.png`),
           path.join(drawables, `fork_${icon}_foreground.png`),
@@ -165,10 +186,12 @@ module.exports = function applyForkOverrides(config) {
               ...opts.android,
               backgroundColor: BRAND_COLOR,
               image: SPLASH_LOGO,
+              imageWidth: SPLASH_LOGO_WIDTH,
               dark: {
                 ...opts.android?.dark,
                 backgroundColor: BRAND_COLOR_DARK,
                 image: SPLASH_LOGO,
+                imageWidth: SPLASH_LOGO_WIDTH,
               },
             },
           },
@@ -195,7 +218,7 @@ module.exports = function applyForkOverrides(config) {
 
   /** @type {any[]} */
   const plugins = expo.plugins
-  plugins.push(withAdaptiveExtraIcons)
+  plugins.push(withExtraLogos)
 
   if (expo.extra?.eas) {
     // Bluesky's EAS project; the fork builds locally or in its own CI.

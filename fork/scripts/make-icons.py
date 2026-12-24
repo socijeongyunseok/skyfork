@@ -37,9 +37,11 @@ for mark in MARKS:
     render(mark, f'fork/assets/icons/{mark}.png', 432, 0.62, background=BURGUNDY)
     # Android masks the outer third of adaptive icons.
     render(mark, f'fork/assets/icons/{mark}-foreground.png', 432, 0.54)
+    # The system's start screen: 288dp, with the logo as large as in Splash.tsx.
+    render(mark, f'fork/assets/icons/{mark}-splash.png', 1152, 120 / 288)
 
 render(DEFAULT, 'fork/assets/icon.png', 1024, 0.64, background=BURGUNDY)
 render(DEFAULT, 'fork/assets/adaptive-foreground.png', 1024, 0.54)
 render(DEFAULT, 'fork/assets/adaptive-monochrome.png', 1024, 0.54)
 render(DEFAULT, 'fork/assets/notification.png', 96, 0.92)
-render(DEFAULT, 'fork/assets/splash-logo.png', 306, 0.65)
+render(DEFAULT, 'fork/assets/splash-logo.png', 480, 1)
