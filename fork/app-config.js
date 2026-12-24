@@ -34,8 +34,7 @@ const EXTRA_ICONS = [
   'dragonfly',
   'heron',
   'heron_fish',
-  'penguin',
-  'fox',
+  'penguin_fox',
   'fork',
 ]
 
