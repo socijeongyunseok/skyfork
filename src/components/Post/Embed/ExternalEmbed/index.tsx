@@ -19,6 +19,7 @@ import {Earth_Stroke2_Corner0_Rounded as Globe} from '#/components/icons/Globe'
 import {Link} from '#/components/Link'
 import {Text} from '#/components/Typography'
 import {IS_NATIVE} from '#/env'
+import {ForkSaveButton} from '#/fork/video/SaveButton'
 import {type app} from '#/lexicons'
 import {ExternalGif} from './ExternalGif'
 import {ExternalPlayer} from './ExternalPlayer'
@@ -80,6 +81,10 @@ export const ExternalEmbed = ({
           altText={parsedAlt.alt}
           isPreferredAltText={parsedAlt.isPreferred}
           hideAlt={hideAlt}
+        />
+        <ForkSaveButton
+          post={post}
+          embed={{$type: 'app.bsky.embed.external#view', external: link}}
         />
       </View>
     )

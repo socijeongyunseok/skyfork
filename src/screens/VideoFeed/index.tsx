@@ -113,6 +113,7 @@ import {
   useVideoWatchBinding,
 } from '#/features/feedFeedback'
 import {usePostFeedQuery as useFollowingV2PostFeedQuery} from '#/features/followingV2/home/queries/postFeed'
+import {recordVideoWatched} from '#/fork/library/history'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {Scrubber, VIDEO_PLAYER_BOTTOM_INSET} from './components/Scrubber'
@@ -678,6 +679,7 @@ function VideoItemInner({
   const playbackStartTrackedRef = useRef(false)
   const videoWatchBinding = useVideoWatchBinding()
   const videoDurationSeconds = useRef<number | undefined>(undefined)
+  const forkRecordedRef = useRef(false) // fork
   const [durationTracker] = useState(() => {
     const tracker = createBoundPlaybackDurationTracker({
       enabled: embed.presentation !== 'gif',
@@ -732,6 +734,11 @@ function VideoItemInner({
     durationTracker.observeProgress(evt.currentTime)
     if (IS_ANDROID && !isReady && evt.currentTime >= 0.05) {
       setIsReady(true)
+    }
+    // fork: swiping past a video doesn't count as watching it
+    if (active && !forkRecordedRef.current && evt.currentTime >= 3) {
+      forkRecordedRef.current = true
+      recordVideoWatched(post)
     }
     /*
      * Players are pooled and reassigned as the user swipes. Only trust the item

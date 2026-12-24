@@ -1,0 +1,19 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application>
+    <!--
+      Runs in its own task, so the app stays usable underneath while the video
+      floats. singleTask makes a second video replace the first one.
+    -->
+    <activity
+      android:name=".ForkPipActivity"
+      android:autoRemoveFromRecents="true"
+      android:configChanges="keyboard|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
+      android:excludeFromRecents="true"
+      android:exported="false"
+      android:launchMode="singleTask"
+      android:resizeableActivity="true"
+      android:supportsPictureInPicture="true"
+      android:taskAffinity="${applicationId}.pip"
+      android:theme="@style/ForkPipTheme" />
+  </application>
+</manifest>

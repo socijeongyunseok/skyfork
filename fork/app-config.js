@@ -1,3 +1,4 @@
+/* oxlint-disable import/no-nodejs-modules, typescript/no-unsafe-member-access -- runs in Node at build time, on untyped plugin options */
 // @ts-check
 /**
  * Fork overrides applied on top of upstream's app.config.js.
@@ -10,7 +11,9 @@
  *   FORK_ANDROID_PACKAGE     Android applicationId        (default "personal.skyfork.app")
  *   FORK_GOOGLE_SERVICES_FILE path to your own google-services.json (default: none)
  */
+const fs = require('fs')
 const path = require('path')
+const {withDangerousMod} = require('expo/config-plugins')
 
 const ASSET_DIR = './fork/assets'
 const ICON = `${ASSET_DIR}/icon.png`
@@ -20,6 +23,67 @@ const NOTIFICATION_ICON = `${ASSET_DIR}/notification.png`
 const SPLASH_LOGO = `${ASSET_DIR}/splash-logo.png`
 const BRAND_COLOR = '#A4083C'
 const BRAND_COLOR_DARK = '#890D37'
+
+/**
+ * Launcher icons the user can switch to, besides the default emu. Phones refer
+ * to these by name, so never rename or remove one (src/fork/brand/launcherIcon.ts).
+ */
+const EXTRA_ICONS = [
+  'emu_stare',
+  'emu_side',
+  'dragonfly',
+  'heron',
+  'heron_fish',
+  'penguin_fox',
+  'fork',
+]
+
+/**
+ * The dynamic icon plugin only writes flat images, which Android shrinks onto
+ * a white plate. Same-named adaptive icons take precedence from Android 8 on.
+ *
+ * @param {any} config
+ */
+function withAdaptiveExtraIcons(config) {
+  return withDangerousMod(config, [
+    'android',
+    async cfg => {
+      const {projectRoot, platformProjectRoot} = cfg.modRequest
+      const res = path.join(platformProjectRoot, 'app/src/main/res')
+      const drawables = path.join(res, 'drawable-xxxhdpi')
+      const mipmaps = path.join(res, 'mipmap-anydpi-v26')
+      const values = path.join(res, 'values')
+      for (const dir of [drawables, mipmaps, values]) {
+        await fs.promises.mkdir(dir, {recursive: true})
+      }
+      await fs.promises.writeFile(
+        path.join(values, 'fork_icon_colors.xml'),
+        `<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="fork_icon_background">${BRAND_COLOR}</color>
+</resources>
+`,
+      )
+      for (const icon of EXTRA_ICONS) {
+        await fs.promises.copyFile(
+          path.join(projectRoot, ASSET_DIR, 'icons', `${icon}-foreground.png`),
+          path.join(drawables, `fork_${icon}_foreground.png`),
+        )
+        const xml = `<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+  <background android:drawable="@color/fork_icon_background" />
+  <foreground android:drawable="@drawable/fork_${icon}_foreground" />
+  <monochrome android:drawable="@drawable/fork_${icon}_foreground" />
+</adaptive-icon>
+`
+        for (const name of [`fork_${icon}`, `fork_${icon}_round`]) {
+          await fs.promises.writeFile(path.join(mipmaps, `${name}.xml`), xml)
+        }
+      }
+      return cfg
+    },
+  ])
+}
 
 /** @param {any} plugin */
 function pluginName(plugin) {
@@ -114,17 +178,24 @@ module.exports = function applyForkOverrides(config) {
         return [pname, {...opts, icon: NOTIFICATION_ICON, color: BRAND_COLOR}]
       }
       if (pname === '@bsky.app/expo-dynamic-app-icon') {
-        // Keep every icon id the app may request, but point all of them at
-        // the fork icon instead of Bluesky's marks.
         /** @type {Record<string, any>} */
         const icons = {}
-        for (const [id, icon] of Object.entries(opts)) {
-          icons[id] = {...icon, ios: ICON, android: ICON}
+        for (const icon of EXTRA_ICONS) {
+          const image = `${ASSET_DIR}/icons/${icon}.png`
+          icons[`fork_${icon}`] = {
+            ios: image,
+            android: image,
+            prerendered: true,
+          }
         }
         return [pname, icons]
       }
       return p
     })
+
+  /** @type {any[]} */
+  const plugins = expo.plugins
+  plugins.push(withAdaptiveExtraIcons)
 
   if (expo.extra?.eas) {
     // Bluesky's EAS project; the fork builds locally or in its own CI.

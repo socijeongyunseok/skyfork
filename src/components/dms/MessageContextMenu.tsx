@@ -28,6 +28,7 @@ import {Trash_Stroke2_Corner0_Rounded as TrashIcon} from '#/components/icons/Tra
 import * as Toast from '#/components/Toast'
 import {useAnalytics} from '#/analytics'
 import {IS_NATIVE} from '#/env'
+import {openForkDialog} from '#/fork/ui/dialogs'
 import {type chat} from '#/lexicons'
 import type * as bsky from '#/types/bsky'
 import {EmojiReactionPicker} from './EmojiReactionPicker'
@@ -99,6 +100,15 @@ export let MessageContextMenu = ({
   }, [l, message.text, message.facets])
 
   const onPressTranslateMessage = useCallback(() => {
+    // fork: translate on this device instead of sending DMs to Google
+    if (IS_NATIVE) {
+      openForkDialog({
+        type: 'translation',
+        text: message.text,
+        targetLanguage: langPrefs.primaryLanguage,
+      })
+      return
+    }
     void translate(message.text, langPrefs.primaryLanguage)
 
     ax.metric('translate', {

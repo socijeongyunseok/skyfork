@@ -154,6 +154,8 @@ import {
   isPollValid,
 } from '#/features/polls/state'
 import {useHasPollEndPassed} from '#/features/polls/useHasPollEndPassed'
+import {UndoPublishOverlay} from '#/fork/ui/UndoPublishOverlay'
+import {useUndoPublish} from '#/fork/useUndoPublish'
 import {app, chat} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {
@@ -951,7 +953,14 @@ export const ComposePost = ({
     [insets.top, insets.bottom],
   )
 
+  const forkUndo = useUndoPublish() // fork
+  const {undo: forkUndoSend, wait: forkWaitForUndo} = forkUndo // fork
+
   const onPressCancel = useCallback(() => {
+    // fork: back means undo while a post is waiting to go out
+    if (forkUndoSend()) {
+      return
+    }
     if (isSavingDraft) {
       return
     }
@@ -978,6 +987,7 @@ export const ComposePost = ({
       onClose()
     }
   }, [
+    forkUndoSend,
     isSavingDraft,
     thread,
     composerState.draftId,
@@ -1155,6 +1165,12 @@ export const ComposePost = ({
     skipEmptyConfirmedRef.current = false
     setError('')
     setIsPublishing(true)
+
+    // fork: undo send
+    if (!(await forkWaitForUndo())) {
+      setIsPublishing(false)
+      return
+    }
 
     let postUri: string | undefined
     let postSuccessData: OnPostSuccessData
@@ -1388,6 +1404,7 @@ export const ComposePost = ({
     emptyPostsPromptControl,
     getFilteredThread,
     linkQueries,
+    forkWaitForUndo,
   ])
 
   const handleConfirmSkipEmpty = () => {
@@ -1712,6 +1729,7 @@ export const ComposePost = ({
           cancelButtonCta={l`Keep editing`}
           onConfirm={handleConfirmSkipEmpty}
         />
+        <UndoPublishOverlay undo={forkUndo} /* fork */ />
       </KeyboardAvoidingView>
     </BottomSheetPortalProvider>
   )

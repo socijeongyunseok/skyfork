@@ -57,6 +57,10 @@ export interface PagerWithHeaderProps {
   allowHeaderOverScroll?: boolean
   /** Extra vertical clipping bounds for a header that must clip horizontally. */
   headerOverflowInset?: number
+  /** fork: which tabs show a chevron because they open a menu. */
+  forkMenus?: boolean[]
+  /** fork: when this changes, the current page starts from the top again. */
+  forkScrollResetKey?: number
 }
 export function PagerWithHeader({
   ref,
@@ -70,12 +74,19 @@ export function PagerWithHeader({
   onCurrentPageSelected,
   allowHeaderOverScroll,
   headerOverflowInset,
+  forkMenus,
+  forkScrollResetKey,
 }: PagerWithHeaderProps) {
   const [currentPage, setCurrentPage] = useState(initialPage ?? 0)
   const [tabBarHeight, setTabBarHeight] = useState(0)
   const [headerOnlyHeight, setHeaderOnlyHeight] = useState(0)
   const scrollY = useSharedValue(0)
   const headerHeight = headerOnlyHeight + tabBarHeight
+
+  // fork: the replacement list mounts unscrolled, so bring the header back
+  useEffect(() => {
+    if (forkScrollResetKey) scrollY.set(0)
+  }, [forkScrollResetKey, scrollY])
 
   // capture the header bar sizing
   const onTabBarLayout = useCallback((evt: LayoutChangeEvent) => {
@@ -99,6 +110,7 @@ export function PagerWithHeader({
           <PagerTabBar
             headerOnlyHeight={headerOnlyHeight}
             items={items}
+            forkMenus={forkMenus}
             isHeaderReady={isHeaderReady}
             renderHeader={renderHeader}
             currentPage={currentPage}
@@ -119,6 +131,7 @@ export function PagerWithHeader({
     [
       headerOnlyHeight,
       items,
+      forkMenus,
       isHeaderReady,
       renderHeader,
       currentPage,
@@ -230,6 +243,7 @@ let PagerTabBar = ({
   headerOnlyHeight,
   isHeaderReady,
   items,
+  forkMenus,
   scrollY,
   testID,
   renderHeader,
@@ -246,6 +260,7 @@ let PagerTabBar = ({
   headerOnlyHeight: number
   isHeaderReady: boolean
   items: string[]
+  forkMenus?: boolean[]
   testID?: string
   scrollY: SharedValue<number>
   renderHeader?: ({
@@ -360,6 +375,7 @@ let PagerTabBar = ({
         <TabBar
           testID={testID}
           items={items}
+          forkMenus={forkMenus}
           selectedPage={currentPage}
           onSelect={onSelect}
           onPressSelected={onCurrentPageSelected}

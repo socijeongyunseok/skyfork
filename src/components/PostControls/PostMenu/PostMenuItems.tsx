@@ -102,6 +102,8 @@ import {
   useFeedFeedbackContext,
   useFeedItemFeedback,
 } from '#/features/feedFeedback'
+import {openForkDialog} from '#/fork/ui/dialogs'
+import {ForkVideoMenuItems} from '#/fork/video/VideoMenuItems'
 import {type app} from '#/lexicons'
 import {PostMenuControlItems} from './PostMenuControlItems'
 
@@ -289,6 +291,16 @@ let PostMenuItems = ({
   }
 
   const onPressTranslate = () => {
+    // fork: the video feed has no room for an inline translation
+    if (forceGoogleTranslate) {
+      openForkDialog({
+        type: 'translation',
+        text: record.text,
+        targetLanguage: langPrefs.primaryLanguage,
+        postUri: post.uri,
+      })
+      return
+    }
     void translate({
       text: record.text,
       expectedTargetLanguage: langPrefs.primaryLanguage,
@@ -586,17 +598,9 @@ let PostMenuItems = ({
               ) : (
                 <Menu.Item
                   testID="postDropdownTranslateBtn"
-                  label={
-                    forceGoogleTranslate
-                      ? l`Open in Google Translate`
-                      : l`Translate`
-                  }
+                  label={l`Translate`} // fork: never opens Google Translate
                   onPress={onPressTranslate}>
-                  <Menu.ItemText>
-                    {forceGoogleTranslate
-                      ? l`Open in Google Translate`
-                      : l`Translate`}
-                  </Menu.ItemText>
+                  <Menu.ItemText>{l`Translate`}</Menu.ItemText>
                   <Menu.ItemIcon icon={Translate} position="right" />
                 </Menu.Item>
               )}
@@ -608,6 +612,7 @@ let PostMenuItems = ({
                 <Menu.ItemText>{l`Copy post text`}</Menu.ItemText>
                 <Menu.ItemIcon icon={ClipboardIcon} position="right" />
               </Menu.Item>
+              <ForkVideoMenuItems post={post} /* fork */ />
             </>
           ) : (
             <Menu.Item

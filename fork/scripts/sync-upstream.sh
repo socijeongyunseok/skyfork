@@ -41,7 +41,7 @@ pnpm intl:compile
 npx tsc --project ./tsconfig.check.web.json
 npx tsc --project ./tsconfig.check.android.json
 NODE_ENV=test npx jest --forceExit src/fork src/state/queries src/lib/api/feed src/lib/routes
-node --test fork/firefox-extension/test/
+node --test fork/firefox-extension/test/*.test.mjs
 
 if [[ "${1:-}" == "--build" ]]; then
   "$ROOT/fork/scripts/build-apk.sh"

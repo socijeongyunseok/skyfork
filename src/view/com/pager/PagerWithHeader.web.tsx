@@ -39,6 +39,10 @@ export interface PagerWithHeaderProps {
   allowHeaderOverScroll?: boolean // Ignored on web.
   /** Native-only vertical room for horizontally clipped headers. */
   headerOverflowInset?: number
+  /** fork, ignored on web: which tabs show a chevron because they open a menu. */
+  forkMenus?: boolean[]
+  /** fork, ignored on web: when this changes, the current page starts from the top again. */
+  forkScrollResetKey?: number
 }
 export const PagerWithHeader = forwardRef<PagerRef, PagerWithHeaderProps>(
   function PageWithHeaderImpl(

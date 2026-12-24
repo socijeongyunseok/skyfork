@@ -12,6 +12,7 @@ import {logger} from '#/logger'
 import {useLanguagePrefs} from '#/state/preferences'
 import {useAnalytics} from '#/analytics'
 import {IS_ANDROID, IS_IOS, IS_TRANSLATION_SUPPORTED} from '#/env'
+import {forkTranslatePost} from '#/fork/translate'
 import {Context} from './context'
 import {
   type ContextType,
@@ -267,11 +268,19 @@ export function Provider({children}: React.PropsWithChildren<unknown>) {
         [key]: {status: 'loading'},
       }))
       try {
-        const result = await attemptTranslation(
+        // fork: Gemini first when a key is set, this device otherwise
+        const result = await forkTranslatePost({
+          uri: key,
           text,
-          expectedTargetLanguage,
-          expectedSourceLanguage,
-        )
+          targetLanguage: expectedTargetLanguage,
+          sourceLanguage: expectedSourceLanguage,
+          onDevice: () =>
+            attemptTranslation(
+              text,
+              expectedTargetLanguage,
+              expectedSourceLanguage,
+            ),
+        })
         ax.metric('translate:result', {
           success: true,
           os: Platform.OS,

@@ -20,8 +20,10 @@ import {useLingui} from '@lingui/react/macro'
 import {PressableWithHover} from '#/view/com/util/PressableWithHover'
 import {BlockDrawerGesture} from '#/view/shell/BlockDrawerGesture'
 import {atoms as a, useTheme} from '#/alf'
+import {ChevronBottom_Stroke2_Corner0_Rounded as ForkChevronIcon} from '#/components/icons/Chevron'
 import {Center} from '#/components/Layout'
 import {Text} from '#/components/Typography'
+import {useForkStrings} from '#/fork/i18n'
 
 export interface TabBarProps {
   testID?: string
@@ -29,6 +31,8 @@ export interface TabBarProps {
   items: string[]
   /** Unread status by tab index. */
   unread?: boolean[]
+  /** fork: tabs that open a menu when pressed again. */
+  forkMenus?: boolean[]
   align?: 'center' | 'left'
   onSelect?: (index: number) => void
   onPressSelected?: (index: number) => void
@@ -48,6 +52,7 @@ export function TabBar({
   selectedPage,
   items,
   unread,
+  forkMenus,
   align = 'center',
   onSelect,
   onPressSelected,
@@ -358,6 +363,7 @@ export function TabBar({
                   dragProgress={dragProgress}
                   item={item}
                   unread={unread?.[i]}
+                  forkHasMenu={forkMenus?.[i]}
                   onPressItem={onPressItem}
                   onItemLayout={onItemLayout}
                   onTextLayout={onTextLayout}
@@ -392,6 +398,7 @@ function TabBarItem({
   dragProgress,
   item,
   unread,
+  forkHasMenu,
   onPressItem,
   onItemLayout,
   onTextLayout,
@@ -402,6 +409,7 @@ function TabBarItem({
   dragProgress: SharedValue<number>
   item: string
   unread?: boolean
+  forkHasMenu?: boolean
   onPressItem: (index: number) => void
   onItemLayout: (index: number, layout: {x: number; width: number}) => void
   onTextLayout: (index: number, layout: {width: number}) => void
@@ -409,6 +417,7 @@ function TabBarItem({
 }) {
   const t = useTheme()
   const {t: l} = useLingui()
+  const forkStrings = useForkStrings() // fork
   const style = useAnimatedStyle(() => {
     if (!_WORKLET) {
       return {opacity: 0.7}
@@ -450,10 +459,14 @@ function TabBarItem({
         hoverStyle={t.atoms.bg_contrast_25}
         onPress={() => onPressItem(index)}
         accessibilityLabel={unread ? l`${item}, unread` : undefined}
-        accessibilityHint=""
+        accessibilityHint={forkHasMenu ? forkStrings.tabHasMenu : ''}
         accessibilityRole="tab">
         <Animated.View style={[style, styles.itemInner]}>
-          <View style={unread !== undefined && {paddingHorizontal: 12}}>
+          <View
+            style={[
+              unread !== undefined && {paddingHorizontal: 12},
+              forkHasMenu && [a.flex_row, a.align_center, a.gap_2xs],
+            ]}>
             <Text
               emoji
               testID={testID ? `${testID}-${item}` : undefined}
@@ -466,6 +479,9 @@ function TabBarItem({
               onLayout={handleTextLayout}>
               {item}
             </Text>
+            {forkHasMenu && (
+              <ForkChevronIcon size="xs" fill={t.atoms.text.color} />
+            )}
             {unread && (
               <View
                 aria-hidden
