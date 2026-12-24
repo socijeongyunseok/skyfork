@@ -171,6 +171,7 @@ const en = {
   launcherIconNote:
     'The app closes to change the icon. Open it again from the home screen.',
   launcherIconFailed: 'Couldn’t change the icon',
+  startAnimation: 'Animate logo on start',
 
   // Profile tabs
   tabHasMenu: 'Press again to see more',
@@ -352,6 +353,7 @@ const ko: ForkStrings = {
   launcherIconDone: '홈 화면 아이콘도 이 로고입니다',
   launcherIconNote: '아이콘을 바꾸려면 앱이 닫힙니다. 홈 화면에서 다시 여세요.',
   launcherIconFailed: '아이콘을 바꿀 수 없습니다',
+  startAnimation: '앱 켤 때 로고 애니메이션',
 
   // Profile tabs
   tabHasMenu: '한 번 더 누르면 다른 항목을 고를 수 있습니다',

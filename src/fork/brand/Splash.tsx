@@ -20,7 +20,7 @@ import * as SplashScreen from 'expo-splash-screen'
 
 import {Logotype} from '#/view/icons/Logotype'
 import {atoms as a, useBreakpoints} from '#/alf'
-import {DEFAULT_LOGO, type LogoId, useLogo} from '../prefs'
+import {DEFAULT_LOGO, type LogoId, useLogo, useStartAnimation} from '../prefs'
 import {FORK_MARK_VIEWBOX, ForkMark} from './mark'
 
 /** In dp, about as wide as Bluesky's butterfly. Same in fork/app-config.js. */
@@ -31,6 +31,8 @@ const DRAWN_SIZE = 1000
 const INTRO_MS = 300
 const SHRINK_MS = 320
 const ZOOM_MS = 520
+/** Without the animation, how long it takes to fade. */
+const FADE_MS = 250
 /** How small it gets, and how big, compared to `LOGO_SIZE`. */
 const SHRUNK = 0.78
 const ZOOMED = 45
@@ -55,8 +57,10 @@ export function Splash({
   const insets = useSafeAreaInsets()
   const {gtMobile} = useBreakpoints()
   const [pickedLogo] = useLogo()
-  // Picking another one takes effect the next time the app starts.
+  const [isAnimationOn] = useStartAnimation()
+  // Changing these in settings takes effect the next time the app starts.
   const [logo] = useState(pickedLogo)
+  const [isAnimated] = useState(isAnimationOn)
   const intro = useSharedValue(0)
   const shrink = useSharedValue(0)
   const zoom = useSharedValue(0)
@@ -64,6 +68,9 @@ export function Splash({
   const [height, setHeight] = useState(0)
   const [reduceMotion, setReduceMotion] = useState<boolean>()
   const isReady = isAppReady && height > 0 && reduceMotion !== undefined
+
+  /** Only fades: turned off in the app or the system. */
+  const isStill = !isAnimated || reduceMotion === true
 
   const backgroundColor = useColorScheme() === 'dark' ? '#890D37' : '#A4083C'
 
@@ -74,8 +81,8 @@ export function Splash({
   const [focusX, focusY] = FOCUS[logo]
 
   const logoStyle = useAnimatedStyle(() => {
-    const z = reduceMotion ? 0 : zoom.get()
-    const s = reduceMotion ? 0 : shrink.get()
+    const z = isStill ? 0 : zoom.get()
+    const s = isStill ? 0 : shrink.get()
     const scale =
       (LOGO_SIZE / DRAWN_SIZE) *
       interpolate(s, [0, 1], [1, SHRUNK]) *
@@ -114,7 +121,7 @@ export function Splash({
     transform: [
       {
         scale:
-          gtMobile || reduceMotion
+          gtMobile || isStill
             ? 1
             : interpolate(zoom.get(), [0.3, 1], [1.1, 1], 'clamp'),
       },
@@ -128,6 +135,14 @@ export function Splash({
     void SplashScreen.hideAsync()
       .catch(() => {})
       .then(() => {
+        const finish = () => {
+          'worklet'
+          scheduleOnRN(onFinish)
+        }
+        if (isStill) {
+          zoom.set(withTiming(1, {duration: FADE_MS}, finish))
+          return
+        }
         intro.set(
           withTiming(1, {duration: INTRO_MS, easing: Easing.out(Easing.cubic)}),
         )
@@ -146,15 +161,12 @@ export function Splash({
             withTiming(
               1,
               {duration: ZOOM_MS, easing: Easing.in(Easing.quad)},
-              () => {
-                'worklet'
-                scheduleOnRN(onFinish)
-              },
+              finish,
             ),
           ),
         )
       })
-  }, [isReady, intro, shrink, zoom, onFinish])
+  }, [isReady, isStill, intro, shrink, zoom, onFinish])
 
   useEffect(() => {
     AccessibilityInfo.isReduceMotionEnabled()
